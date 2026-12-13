@@ -115,6 +115,8 @@ export interface Check {
   id: string;
   rule: RuleId;
   checkpoint: string;
+  /** Reviewed applicability: if present, the check applies only to these roles. */
+  applicability?: { roles: string[] };
   agentSource: AgentSource;
   humanSource: HumanSource;
   fact?: Fact;

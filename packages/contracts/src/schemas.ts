@@ -116,6 +116,12 @@ export const mappingSchema = {
           id: { type: "string", minLength: 1 },
           rule: { enum: [...RULE_IDS] },
           checkpoint: { type: "string", minLength: 1 },
+          applicability: {
+            type: "object",
+            required: ["roles"],
+            properties: { roles: { type: "array", items: { type: "string", minLength: 1 }, minItems: 1 } },
+            additionalProperties: false,
+          },
           agentSource: {
             type: "object",
             required: ["tool", "pointer"],

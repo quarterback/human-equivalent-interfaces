@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "echo \"static fixtures: nothing to build\"",
+    "build": "node src/build-demo.mjs",
     "typecheck": "echo \"no TypeScript yet\"",
     "test": "echo \"no tests yet\"",
-    "lint": "echo \"ok\""
+    "lint": "echo \"ok\"",
+    "build:demo": "node src/build-demo.mjs"
   }
 }

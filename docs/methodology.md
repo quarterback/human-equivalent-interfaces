@@ -48,6 +48,10 @@ A hidden accessible description alone never satisfies the visible-guidance chann
 
 The benchmark's expected totals exist to catch a vacuous suite: a run that returns all-equal has **failed**, because it means the instrument no longer detects the defects it was built to detect. Engine controls (Gate 2) exercise each failure mode of the decision procedure itself — stale locator, expired exception, ambiguous wording, missing API — the way a confusion matrix tests a classifier. Each control must show that an independent change in observed behavior changes the verdict, and unchanged controls must stay unchanged.
 
+## Independent observations
+
+The agent path and the human path are observed in **independent fresh states** — after the human side is observed, the page is reloaded with storage cleared before any tool runs (and vice versa). A tool call's effects can never pollute a human-path observation; a human interaction's effects can never pollute a tool observation. This is what makes "both paths meet the requirement" a claim about two separate journeys rather than one contaminated session.
+
 ## Provenance
 
 Every report records: adapter type (`native`, `simulated`, `prerecorded`), the full probe (build, platform, flags, secure context, API location, per-method availability), the mapping digest, rule and rule-set versions, and per-item evidence (source, channel, checkpoint, locator or schema pointer, method, bounded excerpt ≤ 300 characters, redaction status). Simulated traces are always labeled **Simulated WebMCP** and never counted as native evidence.

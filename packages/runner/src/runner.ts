@@ -128,6 +128,13 @@ export async function runMapping(options: RunOptions): Promise<RunResult> {
 
     const now = new Date();
     for (const check of mapping.checks) {
+      if (check.applicability && !check.applicability.roles.includes(mapping.role)) {
+        exclusions.push({
+          checkId: check.id,
+          reason: `reviewed staff-only action: capability restricted to roles ${check.applicability.roles.join(", ")}; current role ${mapping.role}`,
+        });
+        continue;
+      }
       const evaluateOne = (obs: RuleObservation, branch?: string) => {
         evidence.push(...obs.evidence);
         diagnostics.push(...obs.diagnostics);

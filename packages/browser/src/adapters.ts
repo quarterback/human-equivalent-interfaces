@@ -42,7 +42,7 @@ const collectToolsScript = async () => {
 };
 
 /** Execute by passing the CURRENT live tool object (spec §2.2). Runs in page context. */
-const executeToolScript = (spec: { name: string; args: unknown }) => {
+const executeToolScript = async (spec: { name: string; args: unknown }) => {
   const name = spec.name;
   const args = spec.args;
   const w = window as unknown as Record<string, unknown>;
@@ -53,7 +53,7 @@ const executeToolScript = (spec: { name: string; args: unknown }) => {
   if (!mc || typeof mc["getTools"] !== "function" || typeof mc["executeTool"] !== "function") {
     throw new Error("WebMCP API unavailable");
   }
-  const tools = (mc["getTools"] as () => unknown[])();
+  const tools = (await (mc["getTools"] as () => Promise<unknown[]> | unknown[])()) as unknown[];
   const tool = tools.find((t) => pick(t)?.["name"] === name);
   if (!tool) throw new Error(`tool not found: ${name}`);
   return (mc["executeTool"] as (t: unknown, a: unknown) => unknown)(tool, args);
@@ -84,7 +84,16 @@ export class NativeAdapter {
   }
 
   async call(name: string, args: unknown): Promise<unknown> {
-    return this.page.evaluate<unknown>(executeToolScript, { name, args });
+    const raw = await this.page.evaluate<unknown>(executeToolScript, { name, args });
+    // Chromium 160 returns tool results as JSON strings; parse defensively.
+    if (typeof raw === "string") {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return raw;
+      }
+    }
+    return raw;
   }
 }
 

@@ -15,10 +15,9 @@ All rules are versioned with the rule set (current `1.0.0`). "Conformance" means
 
 Verdicts: `equivalent`, `agent_advantage`, `human_advantage`, `intentional_difference` (exception only), `needs_review`, `insufficient_evidence`. Protective steps (confirmation, review) are never "skippable advantages": compare whether each path preserves the person's ability to review and decline, record the affected path and consequence explicitly.
 
-## Gate 1 status
+## Gate 2 status
 
-- **R03 implemented and proven end to end** against AD-003 in both variants, simulated and native adapters.
-- R01, R02, R04–R08: rule definitions registered in the engine; observation runners land with their scenarios in Gate 2. Checks referencing unimplemented rules are excluded in reports with a named reason, never silently passed.
+All eight rules are implemented and proven end to end: 16 primary assertions (7 agent advantages, 1 human advantage, 8 equivalent) match expected outcomes in **simulated and native** modes, verified across three consecutive runs with identical normalized results. Engine controls cover: reviewed staff-only action (exclusion with named reason), expired exception, ambiguous wording, missing browser support, stale locator, both-paths-missing (shared failure), differing roles (incompatible comparison), unequal units (5 MB vs 5 MiB), valid paraphrase, and zero-tool sites — each control shows an independent change to observed behavior changing the verdict.
 
 ## Review burden signal
 

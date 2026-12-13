@@ -79,19 +79,19 @@ export async function runHumanSteps(ctx: ExecContext, steps: Step[], branchLabel
     if (i >= LIMITS.maxStepsPerBranch) throw new BudgetExhausted("steps", `${branchLabel}: step ${i}`);
     if (Date.now() - branchStart > LIMITS.branchTimeoutMs) throw new BudgetExhausted("branch_time", branchLabel);
     const step = steps[i]!;
-    const timer = setTimeout(() => {
-      throw new BudgetExhausted("step_time", `${branchLabel} step ${i} (${step.op})`);
-    }, LIMITS.stepTimeoutMs);
+    const timer = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new BudgetExhausted("step_time", `${branchLabel} step ${i} (${step.op})`)), LIMITS.stepTimeoutMs),
+    );
     try {
-      await execStep(ctx, step);
+      await Promise.race([execStep(ctx, step), timer]);
       if (step.checkpoint) checkpoints.push({ stepIndex: i, checkpoint: step.checkpoint });
     } catch (e) {
       if (e instanceof BudgetExhausted) throw e;
+      const msg = String(e).split("\n")[0]!;
+      if (/Timeout/i.test(msg)) throw new BudgetExhausted("step_time", `${branchLabel} step ${i} (${step.op}): ${msg}`);
       // A failed selector/step yields unknown evidence downstream; record and stop the branch.
-      diagnostics.push(`step ${i} (${step.op}) failed: ${String(e).split("\n")[0]}`);
+      diagnostics.push(`step ${i} (${step.op}) failed: ${msg}`);
       throw new StepFailure(i, step.op, diagnostics[diagnostics.length - 1]!);
-    } finally {
-      clearTimeout(timer);
     }
   }
   return { checkpoints, diagnostics };

@@ -37,3 +37,25 @@ Running log per spec §9: commands, verified outcomes, design deviations, unreso
 **Native compatibility discovered by probing** — see `docs/compatibility.md`. Notable: `getTools()` returns a Promise in Chromium 160; `registerTool()` is async and readiness must follow it.
 
 **Unresolved / next (Gate 2).** Rules R01, R02, R04–R08 observation runners; scenarios AD-001/2/4–8; engine controls (10 items); static demo site with walkthroughs; review-burden reporting; axe-core supplementary checks; reproducibility tooling across full suite.
+
+## 2026-12-13 — Gate 2: complete the benchmark (DONE)
+
+**Built on Gate 1.** Generic workflow executor (8 ops, named branches, allowlisted alias+JSON-pointer bindings, budgets: 100 steps/branch, 5s/step with the ending limit recorded, 60s/branch). Observers for R01/R02/R04–R08, each running human and agent phases as independent fresh-state observations. Seven new fixture pairs with documented test-only state probes, per-tab sessionStorage state, and `?reset=1` reset. Seven case folders (mapping/inputs/expected/README) — all mappings validate offline. Suite runner with spec accounting (16 primaries), per-case reports, manifest, normalized digests, exit codes. Static demo generator (`pnpm build:demo`): index with scenarios/dimensions/support, rule catalog, per-case pages with Try/Inspect/Correction/Reset, text walkthroughs for every intentionally inaccessible example, downloadable mappings, precomputed evidence pages labeled with provenance.
+
+**Verified.**
+- `pnpm test` — 35/35 (added: 5 controls, 3 isolation/timing).
+- Simulated suite — 16/16, exit 0. Native suite (Chromium 160, `--enable-features=WebMCP`) — 16/16, exit 0.
+- Three consecutive simulated runs — byte-identical normalized manifests.
+- Isolation: one tab's committed state never reaches another tab; `?reset=1` restores initial state.
+- Timing: a step that cannot complete ends the branch with `step_time` (5.2s real timeout in test); >100 steps refused with `steps`.
+- Demo serves 200 under `/demo/` subpath, all links relative, rendered broken surfaces contain no leaked instruction (the phrase exists only in the agent tool schema).
+
+**Native compatibility discovered by probing** (all in docs/compatibility.md): `getTools()` and `registerTool()` are async; `executeTool` requires the live Tool object and returns a JSON string; Tool objects are opaque handles.
+
+**Design deviations added this gate.**
+6. Human/agent phases reload with cleared storage between them — the spec's "two independent observations" made mechanical.
+7. `check.applicability.roles` added to the mapping schema for reviewed staff-only actions (excluded with a named reason).
+8. Empty-string schema descriptions count as plain absence (no wording flag) so the both-missing control can reach `both_missing`.
+9. Playwright step timeouts map to `BudgetExhausted("step_time")` so the limit that ended a run is always named.
+
+**Next (Gate 3).** CLI (`accessiblemcp` executable: doctor/validate/benchmark/run/inspect/compare/report), exit-code matrix, `--execute` + `--allow-origin` replay policy, standalone packaging spike.

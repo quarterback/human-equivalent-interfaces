@@ -4,23 +4,26 @@ Recorded per decision 0001: native evidence names the exact build, platform, fla
 
 ## WebMCP API surface
 
-| Build | Platform | Flags | Secure context | API location | registerTool | getTools | executeTool | Native AD-003 | Date |
+| Build | Platform | Flags | Secure context | API location | registerTool | getTools | executeTool | Full benchmark (16 primaries) | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Chromium 160.0.8195.19 (Playwright) | macOS arm64 | none | yes | — | no | no | no | not supported (expected `insufficient_evidence`) | 2026-12-13 |
 | Chromium 160.0.8195.19 (Playwright) | macOS arm64 | `--enable-webmcp-testing` | yes | — | no | no | no | not supported | 2026-12-13 |
-| Chromium 160.0.8195.19 (Playwright) | macOS arm64 | `--enable-features=WebMCP` | yes | `document.modelContext` only | yes | yes (returns a Promise) | yes | **pass: broken `agent_advantage`, fixed `equivalent`** | 2026-12-13 |
-| Simulated registry (bundled fixture harness) | any | — | — | `window.__accessiblemcpSimulated` | — | — | — | pass: broken `agent_advantage`, fixed `equivalent` (labeled Simulated WebMCP) | 2026-12-13 |
+| Chromium 160.0.8195.19 (Playwright) | macOS arm64 | `--enable-features=WebMCP` | yes | `document.modelContext` only | yes | yes | yes | **pass, 16/16, exit 0** | 2026-12-13 |
+| Simulated registry (bundled fixture harness) | any | — | — | `window.__accessiblemcpSimulated` | — | — | — | **pass, 16/16, exit 0** (every trace labeled Simulated WebMCP) | 2026-12-13 |
 
-## Implementation notes discovered by probing (not from docs)
+## Implementation facts discovered by probing (not from documentation)
 
-- `getTools()` returns a **Promise** in Chromium 160 — await it defensively.
+- `getTools()` returns a **Promise** in Chromium 160 — await it defensively, in both collection and execution paths.
 - `registerTool()` is async; fixture readiness (`data-ready`) must follow registration completion.
+- `executeTool(tool, args)` requires the **current live Tool object** from `getTools()`; calling by name throws ("parameter 1 is not of type 'Tool'"). Tool objects are opaque native handles — `Object.keys` is empty; property access works.
+- `executeTool` returns the tool's result as a **JSON string** in this build; the adapter parses it before evaluation.
 - `navigator.modelContext` is absent in this build; the probe checks both locations and records which one answered.
 
 ## Not yet tested
 
 - Chrome stable / Canary / Edge channels, Windows, Linux.
 - Tool identity across navigation and re-enumeration.
-- `outputSchema` (added to the draft 2026-11-02; this build predates reliable support).
+- `outputSchema` (added to the draft 2026-11-02; verify against a newer build before relying on it).
+- Extension integration (Gate 4).
 
 A simulated run alone is not native release acceptance (decision 0001). Update this table whenever the pinned browser changes.

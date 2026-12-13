@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Control — site with zero registered tools</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Report your monthly income</h1>
+      <!-- Same human surface as AD-003 fixed, but NO tools are registered.
+           Engine control: supported with zero tools. -->
+      <form>
+        <fieldset id="income-group">
+          <label for="income">Monthly income</label>
+          <p id="income-instruction">Enter gross monthly income before taxes.</p>
+          <input id="income" name="income" type="number" aria-describedby="income-instruction" />
+        </fieldset>
+      </form>
+    </main>
+    <script>
+      window.__accessiblemcpFixtureTools = [];
+    </script>
+    <script src="../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

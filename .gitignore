@@ -6,3 +6,4 @@ artifacts/
 playwright-report/
 test-results/
 apps/extension/dist/
+apps/benchmark/public/demo/

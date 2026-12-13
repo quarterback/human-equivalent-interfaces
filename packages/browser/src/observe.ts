@@ -58,7 +58,9 @@ export async function observeR03(
   } else {
     const value = jsonPointerGet(tool, check.agentSource.pointer);
     const text = typeof value === "string" ? value : undefined;
-    const matched = text !== undefined && check.fact?.acceptedPhrases ? matchesAcceptedPhrase(text, check.fact.acceptedPhrases) : false;
+    // An empty description is plain absence (no guidance attempt), not wording.
+    const hasText = text !== undefined && text.trim() !== "";
+    const matched = hasText && check.fact?.acceptedPhrases ? matchesAcceptedPhrase(text!, check.fact.acceptedPhrases) : false;
     if (text !== undefined && matched) {
       const id = nextId("a");
       evidence.push({
@@ -72,7 +74,7 @@ export async function observeR03(
         redacted: false,
       });
       agent = { state: "present", evidence: [id], wording: "recognized" };
-    } else if (text !== undefined) {
+    } else if (hasText) {
       const id = nextId("a");
       evidence.push({
         id,
@@ -81,12 +83,26 @@ export async function observeR03(
         checkpoint,
         schemaPointer: check.agentSource.pointer,
         method: `${adapter.type}:tool-schema`,
-        excerpt: excerpt(text),
+        excerpt: excerpt(text!),
         redacted: false,
       });
       // The schema description is an intentional guidance attempt: text that
       // is not on the reviewed list is ambiguous, not absent.
       agent = { state: "absent", evidence: [id], wording: "unlisted" };
+    } else if (text !== undefined) {
+      // Empty description: plain absence, no wording flag.
+      const id = nextId("a");
+      evidence.push({
+        id,
+        source: "agent",
+        channel: "visibleGuidance",
+        checkpoint,
+        schemaPointer: check.agentSource.pointer,
+        method: `${adapter.type}:tool-schema`,
+        excerpt: "(empty)",
+        redacted: false,
+      });
+      agent = { state: "absent", evidence: [id] };
     } else {
       agent = { state: "unknown", evidence: [] };
       diagnostics.push(`pointer ${check.agentSource.pointer} missing on tool ${toolName}`);
