@@ -1,0 +1,23 @@
+{
+  "caseId": "AD-001",
+  "variants": {
+    "broken": [
+      {
+        "check": "cancel-control",
+        "checkpoint": "in-region",
+        "rawResult": "agent_advantage",
+        "reason": "missing_human_r01_support",
+        "sharedFailure": false
+      }
+    ],
+    "fixed": [
+      {
+        "check": "cancel-control",
+        "checkpoint": "in-region",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      }
+    ]
+  }
+}

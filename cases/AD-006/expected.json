@@ -1,0 +1,23 @@
+{
+  "caseId": "AD-006",
+  "variants": {
+    "broken": [
+      {
+        "check": "status-exposure",
+        "checkpoint": "after-booking",
+        "rawResult": "agent_advantage",
+        "reason": "missing_human_r06_support",
+        "sharedFailure": false
+      }
+    ],
+    "fixed": [
+      {
+        "check": "status-exposure",
+        "checkpoint": "after-booking",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      }
+    ]
+  }
+}

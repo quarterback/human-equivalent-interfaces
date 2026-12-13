@@ -1,0 +1,23 @@
+{
+  "caseId": "AD-008",
+  "variants": {
+    "broken": [
+      {
+        "check": "holder-authorization",
+        "checkpoint": "authorization",
+        "rawResult": "human_advantage",
+        "reason": "missing_agent_r08_support",
+        "sharedFailure": false
+      }
+    ],
+    "fixed": [
+      {
+        "check": "holder-authorization",
+        "checkpoint": "authorization",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      }
+    ]
+  }
+}

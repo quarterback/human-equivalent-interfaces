@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+button { font-size: 1rem; padding: 0.5rem 1rem; }
+[hidden] { display: none !important; }
+.error { color: #b00020; font-weight: 600; }
+.instruction { margin: 0 0 0.5rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #767676; padding: 0.4rem 0.8rem; }

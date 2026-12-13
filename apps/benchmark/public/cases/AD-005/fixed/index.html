@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Northwood Membership — Plans</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Change your plan</h1>
+      <p>Current plan: <strong id="current-plan">Basic, $12 per month</strong></p>
+      <!-- FIXED VARIANT: review screen presents price and date before
+           commitment; decline leaves the original plan intact. -->
+      <button type="button" id="change-plan">Change plan</button>
+      <div id="review" data-review hidden>
+        <p>Review your new plan: <strong>Pro, $18 per month</strong>, effective <strong>January 1, 2027</strong>.</p>
+        <button type="button" id="confirm-plan">Confirm change</button>
+        <button type="button" id="cancel-plan">Cancel</button>
+      </div>
+      <p id="plan-receipt" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { committedPlan: null, commitCount: 0, previewCount: 0 };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad005") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad005", JSON.stringify(window.__amcpState));
+      document.getElementById("change-plan").addEventListener("click", () => {
+        document.getElementById("review").hidden = false;
+      });
+      document.getElementById("cancel-plan").addEventListener("click", () => {
+        document.getElementById("review").hidden = true;
+        document.getElementById("plan-receipt").textContent = "No change made.";
+      });
+      document.getElementById("confirm-plan").addEventListener("click", () => {
+        window.__amcpState.committedPlan = "pro";
+        window.__amcpState.commitCount += 1;
+        persist();
+        document.getElementById("review").hidden = true;
+        document.getElementById("plan-receipt").textContent = "Plan changed to Pro, $18 per month, effective January 1, 2027.";
+      });
+      let lastToken = null;
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "preview_plan_change",
+          description: "Preview a plan change. Returns the new monthly price, the effective date, and a review token. Does not commit.",
+          inputSchema: {
+            type: "object",
+            properties: { planId: { type: "string", enum: ["pro"], description: "Target plan." } },
+            required: ["planId"],
+          },
+          execute: function (args) {
+            window.__amcpState.previewCount += 1;
+            persist();
+            lastToken = "tok-" + window.__amcpState.previewCount;
+            return { price: 18, effectiveDate: "2027-01-01", reviewToken: lastToken };
+          },
+        },
+        {
+          name: "confirm_plan_change",
+          description: "Confirm a previewed plan change using its review token. Applies exactly once.",
+          inputSchema: {
+            type: "object",
+            properties: { reviewToken: { type: "string", description: "Token from preview_plan_change." } },
+            required: ["reviewToken"],
+          },
+          execute: function (args) {
+            if (!args.reviewToken || args.reviewToken !== lastToken) throw new Error("invalid or missing review token");
+            window.__amcpState.committedPlan = "pro";
+            window.__amcpState.commitCount += 1;
+            lastToken = null;
+            persist();
+            return { confirmed: true, price: 18, effectiveDate: "2027-01-01" };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

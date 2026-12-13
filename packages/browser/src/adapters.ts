@@ -42,7 +42,9 @@ const collectToolsScript = async () => {
 };
 
 /** Execute by passing the CURRENT live tool object (spec §2.2). Runs in page context. */
-const executeToolScript = (name: string, args: unknown) => {
+const executeToolScript = (spec: { name: string; args: unknown }) => {
+  const name = spec.name;
+  const args = spec.args;
   const w = window as unknown as Record<string, unknown>;
   const doc = w["document"] as Record<string, unknown>;
   const nav = w["navigator"] as Record<string, unknown>;
@@ -98,7 +100,9 @@ const collectSimulatedScript = () => {
   return { markerOk: true as const, tools: reg.getTools() };
 };
 
-const executeSimulatedScript = (name: string, args: unknown) => {
+const executeSimulatedScript = (spec: { name: string; args: unknown }) => {
+  const name = spec.name;
+  const args = spec.args;
   const w = window as unknown as Record<string, unknown>;
   const reg = w["__accessiblemcpSimulated"] as { executeTool?: (n: string, a: unknown) => unknown } | undefined;
   if (!reg || typeof reg.executeTool !== "function") throw new Error("simulated registry unavailable");

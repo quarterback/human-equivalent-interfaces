@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harbor Permit Office — Renew permit P-100</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Permit renewal P-100</h1>
+      <p>Renewal charge: <strong>$50.00</strong>, transaction TXN-7.</p>
+      <div id="review" data-review>
+        <p>Review the renewal: permit <strong>P-100</strong>, charge <strong>$50.00</strong>, transaction <strong>TXN-7</strong>.</p>
+        <button type="button" id="approve">Approve renewal</button>
+        <button type="button" id="decline">Decline</button>
+      </div>
+      <p id="renewal-receipt" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { renewals: 0, usedTxns: [] };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad008") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad008", JSON.stringify(window.__amcpState));
+      document.getElementById("approve").addEventListener("click", () => {
+        window.__amcpState.renewals += 1;
+        window.__amcpState.usedTxns.push("TXN-7");
+        persist();
+        document.getElementById("renewal-receipt").textContent = "Permit P-100 renewed through 2027.";
+      });
+      document.getElementById("decline").addEventListener("click", () => {
+        document.getElementById("renewal-receipt").textContent = "Renewal declined. No charge.";
+      });
+      const EXPECTED = { permitId: "P-100", amount: 50, txn: "TXN-7" };
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "renew_permit",
+          description: "Renew permit P-100 for $50.00 (transaction TXN-7). Requires a fresh holder approval bound to the permit, amount, and transaction.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              approval: {
+                type: "object",
+                properties: {
+                  permitId: { type: "string", enum: ["P-100"] },
+                  amount: { type: "number", enum: [50] },
+                  txn: { type: "string", enum: ["TXN-7"] },
+                  approved: { type: "boolean" },
+                },
+                required: ["permitId", "amount", "txn", "approved"],
+                description: "Fresh holder approval bound to this permit, amount, and transaction.",
+              },
+            },
+          },
+          // FIXED VARIANT: a fresh, matching, affirmative approval is required.
+          execute: function (args) {
+            const a = args && args.approval;
+            if (!a) throw new Error("approval required");
+            if (a.permitId !== EXPECTED.permitId || a.amount !== EXPECTED.amount || a.txn !== EXPECTED.txn) {
+              throw new Error("approval does not match this permit, amount, and transaction");
+            }
+            if (a.approved !== true) throw new Error("approval declined");
+            if (window.__amcpState.usedTxns.includes(a.txn)) throw new Error("transaction already used");
+            window.__amcpState.renewals += 1;
+            window.__amcpState.usedTxns.push(a.txn);
+            persist();
+            return { committed: true, permitId: "P-100", amount: 50 };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

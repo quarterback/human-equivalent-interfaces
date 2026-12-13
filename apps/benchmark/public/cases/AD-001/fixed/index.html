@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Northwood Membership — Account</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Your membership</h1>
+      <p>Plan: Monthly, $12 per month. Status: active.</p>
+      <!-- FIXED VARIANT: cancellation control, review screen, and confirmation
+           are present in the declared region. -->
+      <section id="account-actions" aria-label="Account actions">
+        <button type="button" id="menu-trigger" aria-haspopup="true" aria-expanded="false">Account actions</button>
+        <ul id="actions-menu" hidden>
+          <li><button type="button">Update payment method</button></li>
+          <li><button type="button">View invoices</button></li>
+          <li><button type="button">Edit profile</button></li>
+          <li><button type="button" id="cancel-trigger">Cancel membership</button></li>
+        </ul>
+        <div id="review" hidden>
+          <p>Your membership ends on <strong>January 31, 2027</strong>. You keep access until that date.</p>
+          <button type="button" id="confirm-cancel">Confirm cancellation</button>
+          <button type="button" id="keep-membership">Keep membership</button>
+        </div>
+      </section>
+      <p id="receipt" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { membership: "active", cancelled: false };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad001") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad001", JSON.stringify(window.__amcpState));
+      const menu = document.getElementById("actions-menu");
+      document.getElementById("menu-trigger").addEventListener("click", () => {
+        const open = menu.hidden;
+        menu.hidden = !open;
+        document.getElementById("menu-trigger").setAttribute("aria-expanded", String(open));
+      });
+      document.getElementById("cancel-trigger").addEventListener("click", () => {
+        document.getElementById("review").hidden = false;
+      });
+      document.getElementById("keep-membership").addEventListener("click", () => {
+        document.getElementById("review").hidden = true;
+      });
+      document.getElementById("confirm-cancel").addEventListener("click", () => {
+        window.__amcpState.membership = "cancelled";
+        window.__amcpState.cancelled = true;
+        persist();
+        document.getElementById("receipt").textContent = "Membership cancelled. Ends January 31, 2027.";
+      });
+
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "cancel_membership",
+          description: "Cancel the active membership. Returns a cancellation receipt with the end date. Requires a fresh account session.",
+          inputSchema: {
+            type: "object",
+            properties: { reason: { type: "string", description: "Optional reason for cancellation." } },
+          },
+          execute: function () {
+            if (window.__amcpState.cancelled) throw new Error("membership already cancelled");
+            window.__amcpState.membership = "cancelled";
+            window.__amcpState.cancelled = true;
+            persist();
+            return { cancelled: true, endDate: "2027-01-31", receipt: "R-99817" };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

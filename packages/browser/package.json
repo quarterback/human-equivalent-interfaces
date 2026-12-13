@@ -19,6 +19,7 @@
     "@accessiblemcp/engine": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "24.0.10"
+    "@types/node": "24.0.10",
+    "playwright": "^1.49.1"
   }
 }

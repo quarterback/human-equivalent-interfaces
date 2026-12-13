@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "clinic.receive-confirmation",
+  "title": "Receive booking confirmation",
+  "locale": "en-US",
+  "role": "patient",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [{ "name": "book_appointment", "alias": "bookTool" }]
+  },
+  "human": {
+    "targets": {
+      "book": { "css": "#book" }
+    },
+    "steps": [{ "op": "observe", "checkpoint": "after-booking" }]
+  },
+  "checks": [
+    {
+      "id": "status-exposure",
+      "rule": "R06",
+      "checkpoint": "after-booking",
+      "agentSource": { "tool": "bookTool", "pointer": "/inputSchema" },
+      "humanSource": { "target": "book", "channels": ["programmaticStatus"] },
+      "fact": { "id": "booking-reference", "acceptedPhrases": ["NC-2481"] }
+    }
+  ]
+}

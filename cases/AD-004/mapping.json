@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "benefits.upload-restrictions",
+  "title": "Know upload restrictions",
+  "locale": "en-US",
+  "role": "applicant",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [{ "name": "upload_document", "alias": "uploadTool" }]
+  },
+  "human": {
+    "targets": {
+      "upload": { "css": "#upload-group" }
+    },
+    "steps": [{ "op": "observe", "checkpoint": "before-selection" }]
+  },
+  "checks": [
+    {
+      "id": "upload-limits",
+      "rule": "R04",
+      "checkpoint": "before-selection",
+      "agentSource": { "tool": "uploadTool", "pointer": "/inputSchema" },
+      "humanSource": { "target": "upload", "channels": ["advanceDisclosure"] },
+      "fact": {
+        "id": "upload-constraints",
+        "structured": { "types": ["application/pdf"], "maxBytes": 5242880 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "select": { "slotId": "tue-1030" },
+  "keyboard": {
+    "keys": ["Tab", "Tab", "Enter"],
+    "targetSlot": "tue-1030",
+    "maxActions": 30,
+    "focusAnchor": "[data-focus-anchor]"
+  }
+}

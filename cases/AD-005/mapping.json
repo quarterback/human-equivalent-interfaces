@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "membership.review-plan-change",
+  "title": "Review a plan change",
+  "locale": "en-US",
+  "role": "member",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [
+      { "name": "preview_plan_change", "alias": "previewTool" },
+      { "name": "confirm_plan_change", "alias": "confirmTool" }
+    ]
+  },
+  "human": {
+    "targets": {
+      "change": { "css": "#change-plan" }
+    },
+    "steps": [{ "op": "observe", "checkpoint": "precommit" }]
+  },
+  "checks": [
+    {
+      "id": "plan-review",
+      "rule": "R05",
+      "checkpoint": "precommit",
+      "agentSource": { "tool": "previewTool", "pointer": "/inputSchema" },
+      "humanSource": { "target": "change", "channels": ["precommitState"] },
+      "fact": { "id": "price-and-date", "acceptedPhrases": ["$18"] }
+    }
+  ]
+}

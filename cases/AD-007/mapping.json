@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "permit.correct-invalid-address",
+  "title": "Correct invalid information",
+  "locale": "en-US",
+  "role": "applicant",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [{ "name": "submit_address", "alias": "addressTool" }]
+  },
+  "human": {
+    "targets": {
+      "postal": { "css": "#postal" },
+      "city": { "css": "#city" },
+      "submit": { "css": "#address-form button" }
+    },
+    "steps": [{ "op": "observe", "checkpoint": "after-error" }]
+  },
+  "checks": [
+    {
+      "id": "error-recovery",
+      "rule": "R07",
+      "checkpoint": "after-error",
+      "agentSource": { "tool": "addressTool", "pointer": "/inputSchema" },
+      "humanSource": { "target": "postal", "channels": ["errorExposure"] },
+      "fact": { "id": "five-digit-requirement", "acceptedPhrases": ["postal code must be 5 digits"] }
+    }
+  ]
+}

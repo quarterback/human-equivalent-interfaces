@@ -29,8 +29,10 @@ export function structuredFactsEqual(observed: Record<string, unknown>, expected
     obs[k] = norm(observed[k]);
     exp[k] = norm(expected[k]);
     if (k === "types" && Array.isArray(obs[k]) && Array.isArray(exp[k])) {
-      obs[k] = [...(obs[k] as string[])].sort();
-      exp[k] = [...(exp[k] as string[])].sort();
+      // MIME type vs shorthand: "application/pdf" and "pdf" name the same type.
+      const strip = (arr: string[]) => arr.map((t) => t.toLowerCase().replace(/^application\//, "")).sort();
+      obs[k] = strip(obs[k] as string[]);
+      exp[k] = strip(exp[k] as string[]);
     }
   }
   return JSON.stringify(sortKeys(obs)) === JSON.stringify(sortKeys(exp));

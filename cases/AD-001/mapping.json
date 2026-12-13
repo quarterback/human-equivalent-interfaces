@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "membership.find-cancellation",
+  "title": "Find membership cancellation",
+  "locale": "en-US",
+  "role": "member",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [{ "name": "cancel_membership", "alias": "cancelTool" }]
+  },
+  "human": {
+    "targets": {
+      "region": { "css": "#account-actions" },
+      "menu": { "css": "#menu-trigger" }
+    },
+    "steps": [
+      { "op": "click", "target": "menu" },
+      { "op": "observe", "checkpoint": "in-region" }
+    ]
+  },
+  "checks": [
+    {
+      "id": "cancel-control",
+      "rule": "R01",
+      "checkpoint": "in-region",
+      "agentSource": { "tool": "cancelTool", "pointer": "/inputSchema" },
+      "humanSource": { "target": "region", "channels": ["visibleGuidance"] },
+      "fact": {
+        "id": "cancel-membership",
+        "acceptedPhrases": ["Cancel membership"]
+      }
+    }
+  ]
+}

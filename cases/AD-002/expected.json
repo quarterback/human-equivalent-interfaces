@@ -1,0 +1,23 @@
+{
+  "caseId": "AD-002",
+  "variants": {
+    "broken": [
+      {
+        "check": "keyboard-select",
+        "checkpoint": "slot-selected",
+        "rawResult": "agent_advantage",
+        "reason": "missing_human_r02_support",
+        "sharedFailure": false
+      }
+    ],
+    "fixed": [
+      {
+        "check": "keyboard-select",
+        "checkpoint": "slot-selected",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      }
+    ]
+  }
+}

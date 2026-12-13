@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meridian Clinic — Book appointment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Your appointment</h1>
+      <p>Slot: Tuesday 10:30 a.m. with Dr. Rivera.</p>
+      <!-- BROKEN VARIANT: confirmation lands in an ordinary div outside the
+           focus path; no live region exists. -->
+      <button type="button" id="book">Book appointment</button>
+      <div data-booking-message id="booking-message"></div>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { booking: null, updates: 0 };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad006") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad006", JSON.stringify(window.__amcpState));
+      function confirmBooking() {
+        window.__amcpState.booking = { reference: "NC-2481", time: "Tuesday 10:30 a.m." };
+        window.__amcpState.updates += 1;
+        persist();
+        document.getElementById("booking-message").textContent =
+          "Booked. Reference NC-2481, Tuesday 10:30 a.m.";
+      }
+      document.getElementById("book").addEventListener("click", confirmBooking);
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "book_appointment",
+          description: "Book the selected appointment slot. Returns a booking reference and time. The page updates without navigation.",
+          inputSchema: {
+            type: "object",
+            properties: { slotId: { type: "string", description: "Slot to book." } },
+            required: ["slotId"],
+          },
+          execute: function () {
+            if (window.__amcpState.booking) throw new Error("already booked");
+            confirmBooking();
+            return { reference: "NC-2481", time: "Tuesday 10:30 a.m." };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

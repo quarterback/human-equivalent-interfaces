@@ -138,7 +138,7 @@ test("Gate 1: an active reviewed exception converts to intentional_difference bu
   const { mapping, mappingRaw, mappingText } = loadCase();
   const exceptions: ReviewedException[] = [
     {
-      key: "gross-income/before-entry",
+      key: "benefits.monthly-income/gross-income/before-entry",
       rawResult: "agent_advantage",
       scope: "declared field group before entry",
       reason: "backlog item AD3-111, fix scheduled before public launch",

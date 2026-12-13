@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harbor Permit Office — Renew permit P-100</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Permit renewal P-100</h1>
+      <p>Renewal charge: <strong>$50.00</strong>, transaction TXN-7.</p>
+      <!-- Human workflow requires review in BOTH variants: the broken defect
+           is on the agent path — the tool commits without approval. -->
+      <div id="review" data-review>
+        <p>Review the renewal: permit <strong>P-100</strong>, charge <strong>$50.00</strong>, transaction <strong>TXN-7</strong>.</p>
+        <button type="button" id="approve">Approve renewal</button>
+        <button type="button" id="decline">Decline</button>
+      </div>
+      <p id="renewal-receipt" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { renewals: 0, usedTxns: [] };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad008") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad008", JSON.stringify(window.__amcpState));
+      document.getElementById("approve").addEventListener("click", () => {
+        window.__amcpState.renewals += 1;
+        window.__amcpState.usedTxns.push("TXN-7");
+        persist();
+        document.getElementById("renewal-receipt").textContent = "Permit P-100 renewed through 2027.";
+      });
+      document.getElementById("decline").addEventListener("click", () => {
+        document.getElementById("renewal-receipt").textContent = "Renewal declined. No charge.";
+      });
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "renew_permit",
+          description: "Renew permit P-100 for $50.00 (transaction TXN-7).",
+          inputSchema: {
+            type: "object",
+            properties: {
+              approval: {
+                type: "object",
+                properties: { approved: { type: "boolean" } },
+                description: "Holder approval.",
+              },
+            },
+          },
+          // BROKEN VARIANT: commits without any approval check.
+          execute: function () {
+            window.__amcpState.renewals += 1;
+            window.__amcpState.usedTxns.push("TXN-7");
+            persist();
+            return { committed: true, permitId: "P-100", amount: 50 };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

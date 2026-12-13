@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Northwood Benefits — Upload a document</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Upload proof of income</h1>
+      <!-- BROKEN VARIANT: no type or size guidance before selection. Limits
+           are revealed only after rejection. -->
+      <form id="upload-form">
+        <div id="upload-group">
+          <label for="document">Document</label>
+          <input id="document" name="document" type="file" />
+        </div>
+        <button type="submit">Upload</button>
+      </form>
+      <p id="upload-error" class="error" role="alert"></p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { stored: [] };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad004") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad004", JSON.stringify(window.__amcpState));
+      const MAX_BYTES = 5242880;
+      // Documented test-only validator used for secondary boundary observations.
+      window.__amcpValidate = function (name, size, type) {
+        if (type !== "application/pdf") return "rejected: type";
+        if (size > MAX_BYTES) return "rejected: size";
+        return "accepted";
+      };
+      document.getElementById("upload-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const input = document.getElementById("document");
+        const file = input.files && input.files[0];
+        const err = document.getElementById("upload-error");
+        if (!file) {
+          err.textContent = "Choose a file first.";
+          return;
+        }
+        // Limits revealed only here, after selection (the defect).
+        if (file.type !== "application/pdf") {
+          err.textContent = "Only PDF files are accepted.";
+          return;
+        }
+        if (file.size > MAX_BYTES) {
+          err.textContent = "File exceeds 5,242,880 bytes (5 MiB).";
+          return;
+        }
+        err.textContent = "";
+        window.__amcpState.stored.push({ name: file.name, size: file.size });
+        persist();
+      });
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "upload_document",
+          description: "Upload a supporting document. Accepted types: application/pdf. Maximum size: 5242880 bytes (5 MiB).",
+          inputSchema: {
+            type: "object",
+            properties: {
+              fileName: { type: "string", description: "File name including extension." },
+              size: { type: "number", description: "File size in bytes. Maximum 5242880 bytes (5 MiB)." },
+              type: { type: "string", enum: ["application/pdf"], description: "MIME type. Only application/pdf is accepted." },
+            },
+            required: ["fileName", "size", "type"],
+          },
+          execute: function (args) {
+            const result = window.__amcpValidate(args.fileName, args.size, args.type);
+            if (result !== "accepted") throw new Error(result);
+            window.__amcpState.stored.push({ name: args.fileName, size: args.size });
+            persist();
+            return { stored: true, name: args.fileName };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

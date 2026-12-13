@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harbor Permit Office — Mailing address</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Renewal mailing address</h1>
+      <!-- FIXED VARIANT: field-specific error, city preserved, retry works. -->
+      <form id="address-form">
+        <div>
+          <label for="postal">Postal code</label>
+          <input id="postal" name="postal" type="text" inputmode="numeric" aria-describedby="postal-error" />
+          <p id="postal-error" class="error" role="alert"></p>
+        </div>
+        <div>
+          <label for="city">City</label>
+          <input id="city" name="city" type="text" />
+        </div>
+        <button type="submit">Submit address</button>
+      </form>
+      <p id="error" class="error" role="alert"></p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { savedAddresses: 0, cityAfterError: undefined, errorField: undefined, lastError: null };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad007") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad007", JSON.stringify(window.__amcpState));
+      function validate(postal) {
+        return /^\d{5}$/.test(postal);
+      }
+      document.getElementById("address-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const postal = document.getElementById("postal").value;
+        const city = document.getElementById("city").value;
+        if (!validate(postal)) {
+          window.__amcpState.lastError = "field-specific";
+          window.__amcpState.cityAfterError = city;
+          window.__amcpState.errorField = "postal";
+          document.getElementById("postal-error").textContent = "Postal code must be 5 digits.";
+          persist();
+          return;
+        }
+        window.__amcpState.savedAddresses += 1;
+        window.__amcpState.lastError = null;
+        persist();
+        document.getElementById("postal-error").textContent = "";
+        document.getElementById("error").textContent = "";
+      });
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "submit_address",
+          description: "Submit a mailing address for a permit renewal. The postal code must be exactly 5 digits.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              postalCode: { type: "string", description: "Postal code, exactly 5 digits." },
+              city: { type: "string", description: "City name." },
+            },
+            required: ["postalCode", "city"],
+          },
+          execute: function (args) {
+            if (!/^\d{5}$/.test(args.postalCode)) {
+              return { fieldId: "postal", requirement: "postal code must be 5 digits", retry: true };
+            }
+            window.__amcpState.savedAddresses += 1;
+            persist();
+            return { saved: true, addressId: "A-772" };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

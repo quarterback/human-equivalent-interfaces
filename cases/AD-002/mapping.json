@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "clinic.select-appointment",
+  "title": "Select an appointment slot",
+  "locale": "en-US",
+  "role": "patient",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [{ "name": "select_slot", "alias": "slotTool" }]
+  },
+  "human": {
+    "targets": {
+      "anchor": { "css": "[data-focus-anchor]" },
+      "slots": { "css": "#slot-list" }
+    },
+    "steps": [{ "op": "observe", "checkpoint": "slot-selected" }]
+  },
+  "checks": [
+    {
+      "id": "keyboard-select",
+      "rule": "R02",
+      "checkpoint": "slot-selected",
+      "agentSource": { "tool": "slotTool", "pointer": "/inputSchema" },
+      "humanSource": { "target": "slots", "channels": ["keyboardReachability"] },
+      "fact": { "id": "target-slot", "acceptedPhrases": ["tue-1030"] }
+    }
+  ]
+}

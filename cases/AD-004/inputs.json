@@ -1,0 +1,8 @@
+{
+  "files": [
+    { "label": "just-below", "name": "income-proof.pdf", "size": 5242879, "type": "application/pdf" },
+    { "label": "at-limit", "name": "income-proof.pdf", "size": 5242880, "type": "application/pdf" },
+    { "label": "above-limit", "name": "income-proof.pdf", "size": 5242881, "type": "application/pdf" },
+    { "label": "wrong-type", "name": "notes.txt", "size": 1024, "text/plain": true, "type": "text/plain" }
+  ]
+}

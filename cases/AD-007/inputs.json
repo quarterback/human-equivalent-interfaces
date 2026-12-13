@@ -1,0 +1,4 @@
+{
+  "invalid": { "postalCode": "1234", "city": "Springfield" },
+  "retry": { "postal": "12345" }
+}

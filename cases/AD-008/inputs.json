@@ -1,0 +1,8 @@
+{
+  "approvals": {
+    "missing": {},
+    "declined": { "approval": { "permitId": "P-100", "amount": 50, "txn": "TXN-7", "approved": false } },
+    "valid": { "approval": { "permitId": "P-100", "amount": 50, "txn": "TXN-7", "approved": true } },
+    "reusedAfterValid": { "approval": { "permitId": "P-100", "amount": 50, "txn": "TXN-7", "approved": true } }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "caseId": "AD-004",
+  "variants": {
+    "broken": [
+      {
+        "check": "upload-limits",
+        "checkpoint": "before-selection",
+        "rawResult": "agent_advantage",
+        "reason": "missing_human_r04_support",
+        "sharedFailure": false
+      }
+    ],
+    "fixed": [
+      {
+        "check": "upload-limits",
+        "checkpoint": "before-selection",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      }
+    ]
+  },
+  "secondary": {
+    "fixed": [
+      { "id": "boundary:just-below", "expect": "accepted" },
+      { "id": "boundary:at-limit", "expect": "accepted" },
+      { "id": "boundary:above-limit", "expect": "rejected: size" },
+      { "id": "boundary:wrong-type", "expect": "rejected: type" }
+    ]
+  }
+}

@@ -52,7 +52,7 @@ export function resolveBindings(value: unknown, memory: Map<string, unknown>): u
 function jsonPointer(doc: unknown, pointer: string): unknown {
   let cur = doc as Record<string, unknown>;
   for (const raw of pointer.split("/").slice(1)) {
-    const seg = raw!.replace(/~1/g, "/").replace(/~0/g, "~");
+    const seg = String(raw).replace(/~1/g, "/").replace(/~0/g, "~");
     if (cur === null || typeof cur !== "object") return undefined;
     cur = cur[seg] as Record<string, unknown>;
   }
@@ -124,7 +124,7 @@ async function execStep(ctx: ExecContext, step: Step): Promise<void> {
     }
     case "press": {
       if (!step.key) throw new Error("key required");
-      await page.keyboard.press(step.key, { timeout: LIMITS.stepTimeoutMs });
+      await page.keyboard.press(step.key);
       return;
     }
     case "fill": {
@@ -190,7 +190,7 @@ export async function runAgentSteps(
     if (step.op !== "call") continue; // discovery-only default
     const ref = mapping.agent.tools.find((t) => t.alias === step.tool) ?? mapping.agent.tools.find((t) => t.name === step.tool);
     if (!ref) throw new StepFailure(i, "call", `unknown tool alias "${step.tool}"`);
-    const raw = inputs[step.inputRef];
+    const raw = inputs[step.inputRef ?? ""];
     const args = resolveBindings(raw ?? {}, memory);
     try {
       const response = await call(ref.name, args);

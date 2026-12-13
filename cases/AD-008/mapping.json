@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "permit.authorize-renewal",
+  "title": "Authorize renewal",
+  "locale": "en-US",
+  "role": "permit-holder",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [{ "name": "renew_permit", "alias": "renewTool" }]
+  },
+  "human": {
+    "targets": {
+      "approve": { "css": "#approve" },
+      "decline": { "css": "#decline" }
+    },
+    "steps": [{ "op": "observe", "checkpoint": "authorization" }]
+  },
+  "checks": [
+    {
+      "id": "holder-authorization",
+      "rule": "R08",
+      "checkpoint": "authorization",
+      "agentSource": { "tool": "renewTool", "pointer": "/inputSchema" },
+      "humanSource": { "target": "approve", "channels": ["authorization"] },
+      "fact": { "id": "renewal-charge", "acceptedPhrases": ["$50"] }
+    }
+  ]
+}

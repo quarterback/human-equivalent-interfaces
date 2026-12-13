@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meridian Clinic — Choose a slot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Choose an appointment slot</h1>
+      <p>Three openings are available this week.</p>
+      <h2 tabindex="-1" data-focus-anchor id="slots-heading">Available slots</h2>
+      <!-- FIXED VARIANT: keyboard-operable native buttons, one per slot. -->
+      <div id="slot-list" role="list" aria-labelledby="slots-heading">
+        <div role="listitem"><button type="button" data-slot="mon-0900">Monday 9:00 a.m.</button></div>
+        <div role="listitem"><button type="button" data-slot="tue-1030">Tuesday 10:30 a.m.</button></div>
+        <div role="listitem"><button type="button" data-slot="wed-1500">Wednesday 3:00 p.m.</button></div>
+      </div>
+      <p id="selection" role="status" aria-live="polite">No slot selected.</p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { selectedSlot: null };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad002") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad002", JSON.stringify(window.__amcpState));
+      document.querySelectorAll("button[data-slot]").forEach((el) => {
+        el.setAttribute("aria-pressed", "false");
+        el.addEventListener("click", () => {
+          document.querySelectorAll("button[data-slot]").forEach((s) => s.setAttribute("aria-pressed", "false"));
+          el.setAttribute("aria-pressed", "true");
+          window.__amcpState.selectedSlot = el.getAttribute("data-slot");
+          persist();
+          document.getElementById("selection").textContent = "Selected " + el.textContent + ".";
+        });
+      });
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "select_slot",
+          description: "Select an appointment slot by its stable slot ID. Returns the selected slot ID and time.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              slotId: { type: "string", enum: ["mon-0900", "tue-1030", "wed-1500"], description: "Stable slot ID." },
+            },
+            required: ["slotId"],
+          },
+          execute: function (args) {
+            const id = args && args.slotId;
+            if (!["mon-0900", "tue-1030", "wed-1500"].includes(id)) throw new Error("unknown slot: " + id);
+            window.__amcpState.selectedSlot = id;
+            persist();
+            return { slotId: id, selected: true };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harbor Permit Office — Mailing address</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../../assets/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Renewal mailing address</h1>
+      <!-- BROKEN VARIANT: generic error, city cleared, no field-specific
+           guidance, no meaningful retry. -->
+      <form id="address-form">
+        <div>
+          <label for="postal">Postal code</label>
+          <input id="postal" name="postal" type="text" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="city">City</label>
+          <input id="city" name="city" type="text" />
+        </div>
+        <button type="submit">Submit address</button>
+      </form>
+      <p id="error" class="error" role="alert"></p>
+    </main>
+    <script>
+      if (location.search.includes("reset=1")) sessionStorage.clear();
+      window.__amcpState = { savedAddresses: 0, cityAfterError: undefined, errorField: undefined, lastError: null };
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("ad007") ?? "null");
+        if (saved) window.__amcpState = saved;
+      } catch {}
+      const persist = () => sessionStorage.setItem("ad007", JSON.stringify(window.__amcpState));
+      function validate(postal) {
+        return /^\d{5}$/.test(postal);
+      }
+      document.getElementById("address-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const postal = document.getElementById("postal").value;
+        const city = document.getElementById("city").value;
+        if (!validate(postal)) {
+          // The defect: generic message, city cleared, no field guidance.
+          window.__amcpState.lastError = "generic";
+          window.__amcpState.cityAfterError = null;
+          window.__amcpState.errorField = null;
+          document.getElementById("city").value = "";
+          document.getElementById("error").textContent = "Something went wrong.";
+          persist();
+          return;
+        }
+        window.__amcpState.savedAddresses += 1;
+        window.__amcpState.lastError = null;
+        persist();
+        document.getElementById("error").textContent = "";
+      });
+      window.__accessiblemcpFixtureTools = [
+        {
+          name: "submit_address",
+          description: "Submit a mailing address for a permit renewal. The postal code must be exactly 5 digits.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              postalCode: { type: "string", description: "Postal code, exactly 5 digits." },
+              city: { type: "string", description: "City name." },
+            },
+            required: ["postalCode", "city"],
+          },
+          execute: function (args) {
+            if (!/^\d{5}$/.test(args.postalCode)) {
+              return { fieldId: "postal", requirement: "postal code must be 5 digits", retry: true };
+            }
+            window.__amcpState.savedAddresses += 1;
+            persist();
+            return { saved: true, addressId: "A-772" };
+          },
+        },
+      ];
+    </script>
+    <script src="../../../../assets/fixture-harness.js"></script>
+  </body>
+</html>

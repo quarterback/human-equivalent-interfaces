@@ -1,0 +1,33 @@
+{
+  "caseId": "AD-005",
+  "variants": {
+    "broken": [
+      {
+        "check": "plan-review/decline/precommit",
+        "rawResult": "agent_advantage",
+        "reason": "missing_human_r05_support",
+        "sharedFailure": false
+      },
+      {
+        "check": "plan-review/commit/precommit",
+        "rawResult": "agent_advantage",
+        "reason": "missing_human_r05_support",
+        "sharedFailure": false
+      }
+    ],
+    "fixed": [
+      {
+        "check": "plan-review/decline/precommit",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      },
+      {
+        "check": "plan-review/commit/precommit",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      }
+    ]
+  }
+}
