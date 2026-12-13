@@ -1,0 +1,12 @@
+{
+  "name": "@accessiblemcp/benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"static fixtures: nothing to build\"",
+    "typecheck": "echo \"no TypeScript yet\"",
+    "test": "echo \"no tests yet\"",
+    "lint": "echo \"ok\""
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@accessiblemcp/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"Gate 3: CLI not implemented yet\"",
+    "typecheck": "echo \"Gate 3\"",
+    "test": "echo \"Gate 3\"",
+    "lint": "echo \"ok\""
+  }
+}

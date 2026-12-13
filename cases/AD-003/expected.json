@@ -1,0 +1,23 @@
+{
+  "caseId": "AD-003",
+  "variants": {
+    "broken": [
+      {
+        "check": "gross-income",
+        "checkpoint": "before-entry",
+        "rawResult": "agent_advantage",
+        "reason": "missing_human_r03_support",
+        "sharedFailure": false
+      }
+    ],
+    "fixed": [
+      {
+        "check": "gross-income",
+        "checkpoint": "before-entry",
+        "rawResult": "equivalent",
+        "reason": "both_paths_meet_requirement",
+        "sharedFailure": false
+      }
+    ]
+  }
+}
