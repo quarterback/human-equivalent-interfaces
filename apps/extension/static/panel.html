@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEI Inspector</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header><strong>HEI</strong> Inspector <button id="clear">Clear draft</button></header>
+<main>
+<section aria-labelledby="page">
+<h1 id="page">Inspect the current tab</h1>
+<p id="origin">Open the website you want to compare and select the HEI toolbar icon.</p>
+<button class="primary" id="inspect">Inspect page</button>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+<div id="workspace" hidden>
+<nav aria-label="Inspector sections">
+<button data-view="inventory">Inspect</button><button data-view="edit">Map</button><button data-view="review">Compare</button><button data-view="save">Export</button>
+</nav>
+<section id="inventory">
+<h2 tabindex="-1">Available tools</h2>
+<p id="source"></p>
+<div id="tools"></div>
+<label>Import tool inventory<input type="file" id="inventoryFile" accept=".json"></label>
+<h2>Start a comparison</h2>
+<button class="primary" id="new">New mapping</button>
+<label>Open a saved mapping<input type="file" id="file" accept=".json"></label>
+<div id="example"></div>
+</section>
+<section id="edit" hidden>
+<h2 tabindex="-1">Map a task</h2>
+<p id="binding"></p><button id="rebind" hidden>Rebind to this origin</button>
+<label>Task title<input id="title" maxlength="160"></label>
+<div class="pair"><label>Task ID<input id="id"></label><label>Role<input id="role"></label></div>
+<label>Comparison rule<select id="rule"></select></label>
+<label>Primary tool<select id="tool"></select></label>
+<fieldset id="others"><legend>Additional tools</legend></fieldset>
+<label>Schema pointer<input id="pointer" list="properties"></label><datalist id="properties"></datalist>
+<label>Accepted instructions, one per line<textarea id="phrases" rows="3"></textarea></label>
+<h3>Page controls</h3>
+<label>Target to set or repair<select id="target"></select></label>
+<label>Find a control<input id="filter" type="search" placeholder="Search by role or name"></label>
+<label>Control list<select id="controls" size="4"></select></label>
+<button id="use">Use selected control</button> <button id="pick">Pick on page</button>
+<label>Locator (CSS, role and name, or test ID)<input id="locator"></label>
+<button id="apply">Check locator</button>
+<p role="status" id="matches"></p>
+<details><summary>Workflow steps</summary>
+<p>Describe the workflow without performing it. The CLI uses rule-specific checks. It does not play back arbitrary step sequences.</p>
+<ol id="steps"></ol>
+<form id="step">
+<label>Operation<select id="op"></select></label>
+<label>Target or tool alias<select id="ref"></select></label>
+<label>Checkpoint, key, wait state or input reference<input id="arg"></label>
+<label>Branch (optional)<input id="branch"></label>
+<button id="add">Add step</button> <button id="undo" type="button">Undo</button>
+</form>
+</details>
+<label>Reviewer notes or proposed exception<textarea id="notes"></textarea></label>
+<details><summary>Advanced mapping editor</summary>
+<p>Use this for additional checks, locators, tools or structured facts. Apply edits before leaving this section.</p>
+<textarea id="raw" rows="14" aria-label="Mapping JSON" spellcheck="false"></textarea>
+<button id="applyJson">Apply JSON</button></details>
+<button class="primary" id="compare">Compare evidence</button>
+</section>
+<section id="review" hidden>
+<h2 tabindex="-1">Evidence</h2><div id="results"></div>
+<button class="primary" id="preview">Review export</button>
+</section>
+<section id="save" hidden>
+<h2 tabindex="-1">Review export</h2>
+<p>Check labels, instructions and selectors for personal information. Form values and page snapshots are excluded. Notes are separate.</p>
+<pre id="json"></pre>
+<div id="files"></div>
+<h3>Replay in a controlled environment</h3>
+<p id="notice"></p>
+<pre id="command"></pre><button id="copy">Copy command</button>
+</section>
+</div>
+<p id="error" role="alert"></p>
+</main>
+<footer>Human-Equivalent Interfaces · Web<br>Local inspection · No tool calls or form submissions</footer>
+<script src="panel.js"></script>
+</body></html>

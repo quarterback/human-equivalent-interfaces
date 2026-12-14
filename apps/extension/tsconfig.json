@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["chrome"], "lib": ["ES2022","DOM","DOM.Iterable"],
+    "module": "ESNext", "moduleResolution": "Bundler"
+  },
+  "include": ["src"]
+}

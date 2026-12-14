@@ -6,7 +6,10 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.js",
+    ".": {
+      "browser": "./dist/client.js",
+      "default": "./dist/index.js"
+    },
     "./schemas/*": "./schemas/*"
   },
   "scripts": {
