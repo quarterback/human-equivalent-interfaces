@@ -176,3 +176,29 @@ li button {
     border: 1px solid ButtonText;
   }
 }
+#results .pair {
+  align-items: flex-start;
+}
+#results .pair > div {
+  min-width: 10rem;
+}
+#results h3 {
+  margin-top: 0;
+}
+#results strong {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  margin-bottom: 0.5rem;
+  color: #124536;
+  background: #caf3df;
+  border-radius: 0.25rem;
+}
+#results pre {
+  margin-top: 0.25rem;
+}
+#results .pair p {
+  margin-bottom: 0;
+}
+html {
+  scroll-padding-top: 4rem;
+}

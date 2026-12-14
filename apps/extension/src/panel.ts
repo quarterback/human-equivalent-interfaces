@@ -157,7 +157,7 @@ async function inspect() {
   tools = cleanTools(data?.tools ?? []);
   text(
     "status",
-    `${controls.length} controls · ${new Date().toLocaleTimeString()}${frame.result.frames ? " · Embedded frames excluded" : ""}`,
+    `${controls.length} ${controls.length === 1 ? "control" : "controls"} · ${new Date().toLocaleTimeString()}${frame.result.frames ? " · Embedded frames excluded" : ""}`,
   );
   text("inspect", "Inspect again");
   renderTools(status ?? "Unknown discovery state");
@@ -187,7 +187,7 @@ declare const examples: Record<string, Mapping>;
 function renderTools(state: string) {
   text(
     "source",
-    `${mode === "simulated" ? "Simulated WebMCP" : mode === "native" ? "Native WebMCP" : "Imported inventory"} · ${tools.length} tools. ${state}`,
+    `${mode === "simulated" ? "Simulated WebMCP" : mode === "native" ? "Native WebMCP" : "Imported inventory"} · ${tools.length} ${tools.length === 1 ? "tool" : "tools"}. ${state}`,
   );
   get("tools").replaceChildren(
     ...tools.map((t) => {
@@ -246,11 +246,9 @@ function openMap(m: Mapping, fresh = false) {
   put("target", check.humanSource.target);
   text(
     "binding",
-    "Origin: " +
+    "Site: " +
       (m.origin ?? "unbound") +
-      " · " +
-      m.checks.length +
-      " check(s). Fields edit the first check.",
+      (m.checks.length > 1 ? " · Editing the first of " + m.checks.length + " checks" : ""),
   );
   get("rebind").hidden = m.origin === origin;
   listControls();
@@ -421,13 +419,28 @@ async function review(save: boolean) {
       const obs = await observeR03(page, adapter, c, m.human.targets, m.agent.tools, c.checkpoint);
       const finding = evaluate({ check: c, agent: obs.agent, human: obs.human });
       box.append(element("strong", finding.result.replaceAll("_", " ")));
+      if (finding.result === "agent_advantage")
+        box.append(
+          element(
+            "p",
+            "The tool has the instruction. Check whether people can see it and whether the field links to it.",
+          ),
+        );
+      if (finding.result === "insufficient_evidence")
+        box.append(element("p", "Check the tool name and schema pointer, then inspect the page again."));
       const pair = element("div", "");
       pair.className = "pair";
       for (const source of ["human", "agent"] as const) {
         const col = element("div", "");
         col.append(element("h3", source === "human" ? "Page" : "Tool"));
         for (const ev of obs.evidence.filter((x) => x.source === source)) {
-          col.append(element("p", ev.channel), element("pre", ev.excerpt || "No matching text"));
+          const label =
+            source === "agent"
+              ? "Input description"
+              : ev.channel === "accessibleDescription"
+                ? "Field description"
+                : "Visible guidance";
+          col.append(element("p", label), element("pre", ev.excerpt || "No matching text"));
         }
         pair.append(col);
       }
