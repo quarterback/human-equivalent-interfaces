@@ -1,10 +1,10 @@
 # HEI Inspector
 
-Use the Chrome side panel to compare page controls with WebMCP tool descriptions. Export a mapping to repeat a check from the HEI command line.
+Use the side panel to compare visible labels with names in the page code. You can also compare controls with WebMCP tool descriptions. Export a mapping to repeat a check from the HEI command line.
 
 ## Install the stable release in Brave or Chrome
 
-1. [Download HEI Inspector 0.1.1 (ZIP)](https://github.com/quarterback/human-equivalent-interfaces/releases/download/inspector-v0.1.1/hei-inspector-0.1.1.zip). The GitHub source archives require a build.
+1. [Download HEI Inspector 0.2.0 (ZIP)](https://github.com/quarterback/human-equivalent-interfaces/releases/download/inspector-v0.2.0/hei-inspector-0.2.0.zip). The GitHub source archives require a build.
 2. Unzip the file into a folder you plan to keep.
 3. Open `brave://extensions` or `chrome://extensions`. Enable **Developer mode** and select **Load unpacked**.
 4. Select the extracted folder containing `manifest.json`. Pin HEI Inspector in the extensions menu.
@@ -25,7 +25,7 @@ pnpm package:extension
 
 The ZIP appears in `artifacts/hei-inspector.zip`. No Chrome Web Store account is required for local use.
 
-## Compare labels in the 0.2 preview
+## Compare labels on a page
 
 Open a page and select **Differences**. Select an item to highlight it on the page. HEI lists the text it detected, its estimate of the accessible name and any linked description. Icons can convey meaning without visible text. A difference calls for review.
 

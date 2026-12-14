@@ -5,4 +5,8 @@ Download the **hei-inspector** ZIP under Assets. The two source archives require
 3. Choose **Load unpacked** and select the extracted folder containing `manifest.json`.
 4. Open a webpage and click HEI Inspector. Select **Try an example with a benefits form** to see how the comparison works.
 
-You can search for page controls and inspect their names and descriptions even when WebMCP is unavailable. Comparing a live page with software instructions requires access to those instructions.
+## Compare page labels without WebMCP
+
+Choose **Differences** to review visible text and estimated accessible names. Select an item to highlight it on the page. Use **Record steps or export** to save up to 10 snapshots of the same document.
+
+The extension estimates how software identifies controls. The repository’s `hei-web compare-views` command captures Playwright’s standard and AI snapshots.
