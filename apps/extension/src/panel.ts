@@ -77,6 +77,14 @@ function clearSession() {
   history = [];
   editing = -1;
   get("workspace").hidden = true;
+  get("clear").hidden = true;
+  document.querySelector("nav")!.hidden = true;
+  put("search", "");
+  get("browse").append(get("detail"));
+  get("items").replaceChildren();
+  get("detail").replaceChildren();
+  get("detail").hidden = true;
+  sample(false);
   for (const id of ["title", "id", "role", "pointer", "phrases", "locator", "ref"]) put(id, "");
   for (const id of ["steps", "controls", "target", "tool", "others", "properties"]) get(id).replaceChildren();
   for (const details of document.querySelectorAll("details")) details.open = false;
@@ -92,7 +100,9 @@ function view(id: string) {
     if (current) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
-  get(id).querySelector("h2")?.focus();
+  document.querySelector("nav")!.hidden = !mapping;
+  get(id).querySelector("h2")?.focus({preventScroll:true});
+  window.scrollTo(0,0);
 }
 function verify(version: number) {
   if (epoch !== version) throw Error("Page changed. Inspect the current tab again.");
@@ -156,16 +166,19 @@ async function inspect() {
   const status = data ? label[data.status] : "Discovery timed out or blocked";
   tools = cleanTools(data?.tools ?? []);
   text(
-    "status",
+    "scan",
     `${controls.length} ${controls.length === 1 ? "control" : "controls"} · ${new Date().toLocaleTimeString()}${frame.result.frames ? " · Embedded frames excluded" : ""}`,
   );
-  text("inspect", "Inspect again");
+  text("status", "");
+  text("inspect", "Refresh");
+  browse();
   renderTools(status ?? "Unknown discovery state");
   const stored = (await chrome.storage.session.get(key))[key];
   verify(version);
   get("workspace").hidden = false;
   view("inventory");
   if (stored) {
+    get("clear").hidden = false;
     const resume = button("Resume draft", () => {
       put("notes", stored.notes);
       openMap(stored.mapping);
@@ -184,7 +197,60 @@ async function inspect() {
   }
 }
 declare const examples: Record<string, Mapping>;
+function sample(fixed: boolean) {
+  const phrase = examples["AD-003"]!.checks[0]!.fact!.acceptedPhrases![0]!;
+  text("instruction", phrase);
+  text("hint", phrase);
+  get("hint").hidden = !fixed;
+  const input = get("sampleAmount");
+  if (fixed) input.setAttribute("aria-describedby", "hint");
+  else input.removeAttribute("aria-describedby");
+  text("verdict", fixed
+    ? "Both get the same instruction. The form also links the instruction to the field so a screen reader can announce it."
+    : "Only the software knows to use income before taxes. The applicant has to guess.");
+  text("fix", fixed ? "Show the original form" : "Show the corrected form");
+}
+click("fix", () => sample(get("hint").hidden));
+function browse(limit = 3) {
+  const term = val("search").toLowerCase();
+  const types: Record<string,string> = {a:"link",spinbutton:"number field",fieldset:"group",select:"list",input:"field",textarea:"text field"};
+  const label = (role:string) => Object.hasOwn(types,role) ? types[role]! : role;
+  const matches = controls.filter(c => (c.name + " " + c.role + " " + label(c.role)).toLowerCase().includes(term));
+  text("total", matches.length ? "Showing " + Math.min(limit,matches.length) + " of " + matches.length + (controls.length===500 ? " (first 500 scanned)" : "") : "No matches. Try a different name or type.");
+  get("detail").hidden = true;
+  const rows = matches.slice(0,limit).map(item => {
+    const row = button(item.name || item.role, async () => {
+      const info = await isolated(queryDomScript,{locator:{css:item.css},scopeLocator:{css:item.css}});
+      if (!info.found || info.multiple) throw Error("HEI couldn’t identify this item. Refresh and try again.");
+      await isolated(highlight,item.css);
+      const panel = get("detail");
+      panel.replaceChildren(element("h3","Estimated accessible name"),element("p",info.accessibleName || "No name detected"),
+        element("h3","Description linked to this item"),element("p",info.accessibleDescription || "No description detected"),
+        element("small","HEI estimates these from the page code. Some items don’t need a description. Verify with a screen reader."));
+      row.after(panel);
+      panel.hidden = false;
+      panel.focus();
+    });
+    row.append(element("small",label(item.role)));
+    return row;
+  });
+  get("browse").append(get("detail"));
+  get("items").replaceChildren(...rows);
+  get("more").hidden = limit >= matches.length;
+  click("more", () => {browse(limit+10); (get("items").children[limit] as HTMLElement)?.focus();});
+}
+field("search").oninput = () => browse();
 function renderTools(state: string) {
+  const available = tools.length > 0;
+  text("headline", available ? (mode === "imported" ? "Review imported tools" : "Choose a task to compare") :
+    controls.length ? "Explore this page" : "No page controls found");
+  text("explain", available ? (mode === "imported" ? "You can prepare a comparison here. Imported descriptions require manual review." :
+    "Check whether people get the same instructions as software for a task.") :
+    (state === "WebMCP unavailable" ? "HEI couldn’t read the instructions for software in this tab." :
+    state === "No tools registered" ? "This page returned no WebMCP tools to compare." :
+    "HEI couldn’t read any tool descriptions. See page details below.") +
+    (controls.length ? " You can still check how the page labels each item." : " Try the example below."));
+  get("browse").hidden = !controls.length;
   text(
     "source",
     `${mode === "simulated" ? "Simulated WebMCP" : mode === "native" ? "Native WebMCP" : "Imported inventory"} · ${tools.length} ${tools.length === 1 ? "tool" : "tools"}. ${state}`,
@@ -198,7 +264,7 @@ function renderTools(state: string) {
         element("h3", t.name),
         element("p", t.description),
         schema,
-        button("Map " + t.name, () => create(t.name)),
+        button("Compare " + t.name, () => create(t.name)),
       );
       return box;
     }),
@@ -229,6 +295,7 @@ function suggest() {
 }
 function openMap(m: Mapping, fresh = false) {
   mapping = m;
+  get("clear").hidden = false;
   if (fresh) put("notes", "");
   get("example").querySelector("[data-resume]")?.remove();
   history = [];
@@ -418,7 +485,7 @@ async function review(save: boolean) {
       };
       const obs = await observeR03(page, adapter, c, m.human.targets, m.agent.tools, c.checkpoint);
       const finding = evaluate({ check: c, agent: obs.agent, human: obs.human });
-      box.append(element("strong", finding.result.replaceAll("_", " ")));
+      box.append(element("strong", finding.result === "agent_advantage" ? "The page is missing guidance" : finding.result === "equivalent" ? "Both provide the instruction" : finding.result.replaceAll("_", " ")));
       if (finding.result === "agent_advantage")
         box.append(
           element(

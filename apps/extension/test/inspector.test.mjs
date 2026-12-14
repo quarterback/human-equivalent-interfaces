@@ -120,7 +120,7 @@ test(
     const scan = async (name) => {
       await p.locator("#inspect").click();
       await p
-        .getByRole("button", { name: "Map " + name, exact: true })
+        .getByRole("button", { name: "Compare " + name, exact: true })
         .waitFor()
         .catch(async (e) => {
           console.log(await p.locator("body").innerText());
@@ -163,13 +163,13 @@ test(
     await p.setViewportSize({ width: 320, height: 800 });
     await scan("report_income");
     await site.locator("#income").fill("895432");
-    await p.getByRole("button", { name: "Map report_income" }).press("Enter");
+    await p.getByRole("button", { name: "Compare report_income" }).press("Enter");
     await p.locator("#title").fill("Report monthly income");
     await p.locator("#filter").fill("spinbutton");
     await press("use");
     await p.getByText(/1 match/).waitFor();
     await press("compare");
-    await p.getByText("agent advantage", { exact: true }).waitFor();
+    await p.getByText("The page is missing guidance", { exact: true }).waitFor();
     await press("preview");
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     const path = await download("mapping.json");
@@ -242,3 +242,29 @@ test(
     assert.match(await site.locator("#current-plan").innerText(), /Basic/);
   },
 );
+
+test("explore a page without WebMCP and try the separate income example", async t => {
+  const {site, panel:p} = await setup(t);
+  await p.setViewportSize({width:360,height:820});
+  await site.evaluate(() => {
+    for(const obj of [document,navigator]) Object.defineProperty(obj,"modelContext",{value:undefined});
+    window.__accessiblemcpBenchmark = undefined;
+  });
+  await p.locator("#inspect").click();
+  await p.locator("#explain").filter({hasText:"couldn’t read the instructions"}).waitFor();
+  assert.equal(await p.locator("nav").isVisible(),false);
+  assert.equal(await p.locator("#file").isVisible(),false);
+  if(process.env.HEI_SCREEN) await p.screenshot({path:process.env.HEI_SCREEN});
+  await p.locator("#search").fill("Monthly income");
+  await p.locator("#items button").first().click();
+  await p.locator("#detail").filter({hasText:"Monthly income"}).waitFor();
+  await p.locator("#inspect").click();
+  await p.locator("#demo summary").click();
+  assert.equal(await p.locator("#search").inputValue(),"");
+  await p.locator("#fix").click();
+  assert.equal(await p.locator("#hint").isVisible(),true);
+  assert.equal(await p.locator("#sampleAmount").getAttribute("aria-describedby"),"hint");
+  await p.locator("#fix").click();
+  assert.equal(await p.locator("#hint").isVisible(),false);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+});

@@ -7,53 +7,84 @@
     <link rel="stylesheet" href="panel.css" />
   </head>
   <body>
-    <header><strong>HEI</strong> Inspector <button id="clear">Clear draft</button></header>
+    <header><strong>HEI</strong> Inspector <button id="inspect">Check page</button></header>
     <main>
-      <section aria-labelledby="page">
+      <section class="context" aria-labelledby="page">
         <h1 id="page">Inspect the current tab</h1>
-        <p id="origin">Open the website you want to compare and select the HEI toolbar icon.</p>
-        <button class="primary" id="inspect">Inspect page</button>
-        <p id="status" role="status" aria-live="polite"></p>
+        <p id="origin">Open a website and select the HEI toolbar icon.</p>
       </section>
+      <p id="status" role="status"></p>
       <div id="workspace" hidden>
-        <nav aria-label="Inspector sections">
-          <button data-view="inventory">Inspect</button><button data-view="edit">Map</button
-          ><button data-view="review">Compare</button><button data-view="save">Export</button>
+        <nav aria-label="Inspector sections" hidden>
+          <button data-view="inventory">Page</button><button data-view="edit">Set up</button>
+          <button data-view="review">Compare</button><button data-view="save">Export</button>
         </nav>
         <section id="inventory">
-          <h2 tabindex="-1">Available tools</h2>
-          <p id="source"></p>
-          <div id="tools"></div>
-          <label>Import tool inventory<input type="file" id="inventoryFile" accept=".json" /></label>
-          <h2>Start a comparison</h2>
-          <button class="primary" id="new">New mapping</button>
-          <label>Open a saved mapping<input type="file" id="file" accept=".json" /></label>
+          <h2 tabindex="-1" id="headline">Inspect this page</h2>
+          <p id="explain"></p>
           <div id="example"></div>
+          <div id="tools"></div>
+          <div id="browse">
+
+            <label for="search" id="count">Select a field, button or link to highlight it</label>
+            <input type="search" id="search" placeholder="Search by name or type" />
+            <p id="total" role="status"></p>
+            <div id="items"></div>
+            <button id="more">Show more</button>
+            <article id="detail" hidden tabindex="-1"></article>
+          </div>
+          <details id="demo">
+            <summary>Try an example with a benefits form</summary>
+            <p>Example only · Benefits application</p>
+            <h3>What the applicant sees</h3>
+            <div id="demoGroup">
+              <label for="sampleAmount">Monthly income</label>
+              <p id="hint" hidden></p>
+              <input type="number" id="sampleAmount" readonly />
+            </div>
+            <h3>What the software gets</h3>
+            <p id="instruction"></p>
+            <p id="verdict" role="status"></p>
+            <button id="fix">Show the corrected form</button>
+          </details>
+          <details>
+            <summary>Page details</summary>
+            <p id="scan"></p><p id="source"></p>
+          </details>
+          <details>
+            <summary>Advanced options</summary>
+            <p>Use a saved comparison or supply tool descriptions for manual review.</p>
+            <label>Open a saved mapping<input type="file" id="file" accept=".json" /></label>
+            <label>Import tool descriptions<input type="file" id="inventoryFile" accept=".json" /></label>
+            <button id="new">Create a mapping by hand</button>
+          </details>
         </section>
         <section id="edit" hidden>
-          <h2 tabindex="-1">Map a task</h2>
+          <h2 tabindex="-1">Set up a comparison</h2>
+          <p>Choose the instructions to check, then select the field where people need them.</p>
+          <h3>Task</h3>
           <p id="binding"></p>
           <button id="rebind" hidden>Rebind to this origin</button>
           <label>Task title<input id="title" maxlength="160" /></label>
-          <div class="pair">
+          <details><summary>Task ID and role</summary><div class="pair">
             <label>Task ID<input id="id" /></label><label>Role<input id="role" /></label>
-          </div>
+          </div></details>
           <label>Comparison rule<select id="rule"></select></label>
           <label>Primary tool<select id="tool"></select></label>
           <fieldset id="others"><legend>Additional tools</legend></fieldset>
-          <label>Schema pointer<input id="pointer" list="properties" /></label
+          <label>Tool input path<input id="pointer" list="properties" /></label
           ><datalist id="properties"></datalist>
-          <label>Accepted instructions, one per line<textarea id="phrases" rows="3"></textarea></label>
+          <label>Wording to look for on the page (one version per line)<textarea id="phrases" rows="3"></textarea></label>
           <h3>Page controls</h3>
-          <label>Target to set or repair<select id="target"></select></label>
+          <label>Part of the page to match<select id="target"></select></label>
           <label
             >Find a control<input id="filter" type="search" placeholder="Search by role or name"
           /></label>
           <label>Control list<select id="controls" size="4"></select></label>
           <button id="use">Use selected control</button> <button id="pick">Pick on page</button>
-          <label>Locator (CSS, role and name, or test ID)<input id="locator" /></label>
+          <details><summary>Check or edit the selector</summary><label>Locator (CSS, role and name, or test ID)<input id="locator" /></label>
           <button id="apply">Check locator</button>
-          <p role="status" id="matches"></p>
+          </details><p role="status" id="matches"></p>
           <details>
             <summary>Workflow steps</summary>
             <p>
@@ -99,11 +130,12 @@
           <pre id="command"></pre>
           <button id="copy">Copy command</button>
         </section>
+        <button id="clear" hidden>Clear draft</button>
       </div>
       <p id="error" role="alert"></p>
     </main>
     <footer>
-      Human-Equivalent Interfaces · Web<br />Local inspection · No tool calls or form submissions
+      HEI checks this page locally. It won’t run tools or submit forms.
     </footer>
     <script src="panel.js"></script>
   </body>

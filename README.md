@@ -6,6 +6,12 @@ A benefits application asks for “Monthly income.” The software that can fill
 
 **HEI Web** is the first implementation. It compares what people can do on a website with what the same service makes available through [WebMCP](https://webmachinelearning.github.io/webmcp/), a browser interface that lets software discover and use actions on a page.
 
+## Try HEI Inspector in Brave or Chrome
+
+[Download HEI Inspector 0.1.1 (ZIP)](https://github.com/quarterback/human-equivalent-interfaces/releases/download/inspector-v0.1.1/hei-inspector-0.1.1.zip) and unzip it. Open `brave://extensions` or `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the extracted folder containing `manifest.json`.
+
+Open a webpage, click HEI Inspector and select **Try an example with a benefits form**. [Read the installation and usage guide](apps/extension/README.md).
+
 ## What the benchmark tests
 
 Each example includes a defect, a correction and a test that runs against both versions. A mapping identifies the task, the controls and tools involved, and the point at which to collect evidence. The interfaces can work differently and still meet the same requirement.

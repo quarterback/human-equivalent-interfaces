@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "120",
   "name": "HEI Inspector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compare website controls with WebMCP tools and export reviewed mappings for HEI Web.",
   "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
   "action": { "default_title": "Inspect this tab with HEI" },

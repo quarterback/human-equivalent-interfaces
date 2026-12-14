@@ -2,12 +2,17 @@
 
 Use the Chrome side panel to compare page controls with WebMCP tool descriptions. Export a mapping to repeat a check from the HEI command line.
 
-## Install in Chrome
+## Install in Brave or Chrome
 
-1. Unzip `hei-inspector.zip` into a folder you plan to keep. If building from source, run the commands below and use `apps/extension/dist`.
-2. Open `chrome://extensions`, turn on **Developer mode**, and select **Load unpacked**.
-3. Select the folder containing `manifest.json`. Pin HEI Inspector in Chrome's Extensions menu.
-4. On a regular web page, click the HEI toolbar icon. Click **Inspect again** after changing the page. Chrome restricts extensions on internal pages and the Chrome Web Store.
+1. [Download HEI Inspector 0.1.1 (ZIP)](https://github.com/quarterback/human-equivalent-interfaces/releases/download/inspector-v0.1.1/hei-inspector-0.1.1.zip). The GitHub source archives require a build.
+2. Unzip the file into a folder you plan to keep.
+3. Open `brave://extensions` or `chrome://extensions`. Enable **Developer mode** and select **Load unpacked**.
+4. Select the extracted folder containing `manifest.json`. Pin HEI Inspector in the extensions menu.
+5. On a regular webpage, click the HEI toolbar icon. Select **Refresh** after changing the page.
+
+## Build from source (optional)
+
+After building, load `apps/extension/dist` as the unpacked extension.
 
 From the repository root with Node 24 and pnpm 9.15.9:
 
@@ -20,10 +25,14 @@ pnpm package:extension
 
 The ZIP appears in `artifacts/hei-inspector.zip`. No Chrome Web Store account is required for local use.
 
+## Explore a page without WebMCP
+
+Search for a button, field or link. Select a result to highlight it on the page and see the name and description HEI estimates from the markup. This does not test what a particular screen reader announces. Choose **Try an example with a benefits form** to switch between the original and corrected instructions. The example is separate from your page. **Page details** shows discovery status. File imports are under **Advanced options**.
+
 ## Try an income check
 
 1. Open [the original form](http://127.0.0.1:4173/cases/AD-003/broken/). Click the HEI toolbar icon. The panel identifies the source of the tool list. Local benchmark pages can use simulated WebMCP when native discovery is unavailable.
-2. Choose **Map report_income**, enter a task title and review the proposed instruction. Only accept wording that expresses the requirement you want to test.
+2. Choose **Compare report_income**, enter a task title and review the proposed instruction. Only accept wording that expresses the requirement you want to test.
 3. Search for “Monthly income” and select the spinbutton. Choose **Use selected control** or **Pick on page**. Escape cancels the picker. Check the group locator as well as the field.
 4. Choose **Compare evidence**. The tool has an instruction the form lacks. Choose **Review export**, check the JSON and download `mapping.json`. The exported mapping is bound to the current origin.
 5. Inspect [the corrected form](http://127.0.0.1:4173/cases/AD-003/fixed/) and open the saved mapping. Compare again. Both channels should now provide the instruction.

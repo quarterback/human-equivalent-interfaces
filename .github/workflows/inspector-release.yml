@@ -1,0 +1,36 @@
+name: Release HEI Inspector
+on:
+  push:
+    branches: [main]
+    paths: ['apps/extension/static/manifest.json']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - run: |
+          version=$(node -p "require('./apps/extension/static/manifest.json').version")
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm package:extension
+          unzip -t artifacts/hei-inspector.zip
+          mv artifacts/hei-inspector.zip "hei-inspector-$version.zip"
+      - name: Publish installable extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./apps/extension/static/manifest.json').version")
+          gh release create "inspector-v$version" "hei-inspector-$version.zip" --target "$GITHUB_SHA" \
+            --title "HEI Inspector $version" --notes-file .github/inspector-install.md
+          gh release download "inspector-v$version" -p "hei-inspector-$version.zip" -D verified
+          cmp "hei-inspector-$version.zip" "verified/hei-inspector-$version.zip"
