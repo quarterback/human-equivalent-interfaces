@@ -63,7 +63,7 @@ Use `./hei --help` for the full command list. Only replay active steps in a cont
 
 ## Project status
 
-The benchmark and command-line tool are available. The browser extension is deferred. The original `accessiblemcp` command still works, and the workspace packages retain their `@accessiblemcp` names. See the [HEI proposal](docs/hei.md) for how the method could apply beyond the web.
+The benchmark, command-line tool and [HEI Inspector Chrome extension](apps/extension/README.md) are available. The extension lets you select page controls, compare instructions and export a mapping for CLI replay. The original `accessiblemcp` command still works, and the workspace packages retain their `@accessiblemcp` names. See the [HEI proposal](docs/hei.md) for how the method could apply beyond the web.
 
 HEI is a proposed testing method. Each finding applies to a specific task, role and observed interface. A passing result does not establish WCAG compliance or tell you what a screen reader actually announced. Other interfaces, including wearables and neural input systems, remain research topics.
 
