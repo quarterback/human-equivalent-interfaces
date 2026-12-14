@@ -19,3 +19,28 @@ The smoke test copies only the binary to a temporary directory, runs AD-003 with
 
 - Linux x64 passed local smoke checks using Node 24.24.0 and Chromium 158.0.8127.0. The tests used a clean directory on a development host.
 - macOS arm64 previously failed at startup. The build now removes the old signature before injection, specifies the Node SEA Mach-O segment and signs the result again. Confirm on macOS before distributing it. See [the original blocker](decisions/0004-packaging-blocker.md).
+
+## Publish the npm CLI
+
+Use the repository root. The CLI workspace and internal libraries stay private. The root package builds the CLI from TypeScript, bundles the internal libraries, and includes only the benchmark inputs, fixture pages and static demo. Playwright installs as a runtime dependency. The extension and native executables have separate distributions.
+
+Use Node 24 and a clean checkout of the release commit. From the root:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @accessiblemcp/cli exec playwright install chromium
+pnpm test:npm
+npm pack
+npm publish ./hei-web-0.1.0.tgz --dry-run --access public
+```
+
+The smoke test installs the archive into a temporary project and runs all 16 simulated expectations. You can also provide a Chrome path as the argument to `pnpm test:npm`.
+
+When ready, sign in to the npm account that should own the package. Check the account and publish the same archive you tested.
+
+```sh
+npm whoami
+npm publish ./hei-web-0.1.0.tgz --access public
+```
+
+A dry run does not reserve the package name. On subsequent releases update the version and archive name. The npm package installs only the `hei-web` command. Existing checkout scripts `./hei` and `./accessiblemcp` remain local aliases.

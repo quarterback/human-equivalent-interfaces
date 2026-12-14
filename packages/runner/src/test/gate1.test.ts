@@ -227,3 +227,24 @@ test("Gate 1: evaluator isolation — renaming the fixture and changing only obs
     rmSync(renamedRoot, { recursive: true, force: true });
   }
 });
+
+for (const missing of ["visible instruction", "description association"]) {
+  test("R03 does not pass with a missing " + missing, async () => {
+    await withServer(async (url) => {
+      const { report } = await runMapping({
+        ...loadCase(),
+        baseUrl: url + "/cases/AD-003/fixed/",
+        adapter: "simulated",
+        beforeGoto: async (page) => {
+          await page.addInitScript((missing) => {
+            document.addEventListener("DOMContentLoaded", () => {
+              if (missing === "visible instruction") document.getElementById("income-instruction")!.hidden = true;
+              else document.getElementById("income")!.removeAttribute("aria-describedby");
+            });
+          }, missing);
+        },
+      });
+      assert.equal(report.findings[0]!.result, "agent_advantage");
+    });
+  });
+}

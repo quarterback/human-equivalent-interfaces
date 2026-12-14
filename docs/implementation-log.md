@@ -86,3 +86,11 @@ The desktop archive matched all 117 files in commit 1faa07f. Gate 4 remains defe
 - Rebuilt the static demo from the actual simulated suite directory. Reports carry their recorded timestamps. Before a suite runs, the demo omits unavailable evidence links.
 - Bundled Playwright, the runtime and fixtures with the executable. Added clean-directory smoke checks and a Linux and macOS CI matrix. Mac startup still needs verification.
 - Local Linux x64 checks passed with Chromium 158.0.8127.0. All 44 tests passed. Native and simulated suites each matched 16 expectations. The packaged server returned all 76 linked demo URLs. The Linux binary passed a standalone AD-003 run, report and comparison.
+
+## 2026-12-14 — Gate 4, HEI Inspector
+
+- Added an unpacked Chrome side panel, local mapping editor, keyboard control list, pointer picker, draft recovery and JSON export. Installation and limits are in [the extension guide](../apps/extension/README.md).
+- The extension uses the existing mapping schema, precompiled for Chrome, and the same R03 observer and decision rules as the CLI. The panel never executes a WebMCP action. The CLI handles the plan review branches in a disposable session.
+- R03 now requires every requested guidance channel. The DOM observation omits hidden text and scripts. Added regressions for an invisible instruction and for an instruction without a description association.
+- Replayed exported AD-003 and AD-005 mappings on the original and corrected fixtures. Full Chromium tests use an unpacked test copy. The optional local headless-shell harness substitutes Chrome APIs and is reported separately.
+- Manual checks remain for real toolbar permissions, screen readers, forced colors and browser restart behavior. No Chrome Web Store submission.

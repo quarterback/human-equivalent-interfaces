@@ -177,25 +177,18 @@ export function queryDomScript(q: DomQuery): DomQueryResult {
     return rect.width > 0 && rect.height > 0;
   };
   const guidance = (scope: Element): string[] => {
-    const collected: string[] = [];
-    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT);
-    let node = walker.nextNode();
-    while (node) {
-      const el = node as Element;
-      const hasTextChildren = [...el.children].some((c) => (c.textContent ?? "").trim().length > 0);
-      if (!hasTextChildren && visible(el)) {
-        const text = (el.textContent ?? "").trim();
-        if (text) collected.push(text);
-      }
-      node = walker.nextNode();
+    // Raw textContent includes hidden instructions and scripts. Read rendered
+    // text nodes only, including instructions split across inline elements.
+    const chunks: string[] = [];
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const el = node.parentElement;
+      if (!el || el.closest("script,style,noscript,textarea,select,[contenteditable]")) continue;
+      const text = node.textContent?.trim();
+      if (text && visible(el)) chunks.push(text);
     }
-    const whole = (scope.textContent ?? "").trim();
-    if (whole) collected.push(whole);
-    const out: string[] = [];
-    for (const c of collected) {
-      if (!out.some((o) => norm(o) === norm(c))) out.push(c);
-    }
-    return out.sort((a, b) => b.length - a.length);
+    return chunks.length ? [chunks.join(" "), ...chunks] : [];
   };
   const resolve = (loc: Locator): Element[] => {
     if ("css" in loc) return [...document.querySelectorAll(loc.css)];

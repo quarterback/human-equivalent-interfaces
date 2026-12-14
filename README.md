@@ -23,7 +23,18 @@ Each example includes a defect, a correction and a test that runs against both v
 
 The permit example shows why the distinction matters. A tool that can renew a permit without approval gives the permit holder less control. HEI records the missing safeguard even when the renewal succeeds.
 
-## Run the demo
+## Use the CLI
+
+The npm package and terminal command are both `hei-web`. Use Node.js 24. To test a local release archive before publication, run:
+
+```sh
+npm install -g ./hei-web-0.1.0.tgz
+hei-web --help
+```
+
+After publication, use `npx hei-web --help` or `npm install -g hei-web`. Browser commands need Chrome or Chromium. Provide the executable with `--browser-path`. The [publishing guide](docs/packaging.md) explains how to build and test the npm archive.
+
+## Run the demo from source
 
 Use Node.js 24 and pnpm 9.15.9. The simulated benchmark runs locally with synthetic data. It requires no model, API key or browser extension.
 
@@ -35,7 +46,7 @@ pnpm --filter @accessiblemcp/cli exec playwright install chromium
 pnpm build
 pnpm test:benchmark
 pnpm build:demo
-./hei benchmark serve --port 4173
+./hei-web benchmark serve --port 4173
 ```
 
 Open the [benchmark](http://127.0.0.1:4173/demo/) or go straight to [the income example](http://127.0.0.1:4173/demo/cases/AD-003.html). Try the original form, inspect the recorded evidence and open the corrected form. Press Ctrl+C to stop the server.
@@ -47,7 +58,7 @@ A successful run matches **16 expected outcomes**. It catches the eight intentio
 From the project root, run the following command after the benchmark finishes.
 
 ```sh
-./hei compare \
+./hei-web compare \
   artifacts/suite/AD-003/broken/report.json \
   artifacts/suite/AD-003/fixed/report.json \
   --out artifacts/income
@@ -59,11 +70,11 @@ Open `artifacts/income/index.html`. The comparison should mark the missing instr
 
 Run `pnpm test:native` to exercise the browser’s implementation. The native and simulated suites write separate reports. Check [browser compatibility](docs/compatibility.md) before interpreting a failure. Missing browser support leaves a question unanswered.
 
-Use `./hei --help` for the full command list. Only replay active steps in a controlled test environment. The `run` command requires `--execute` and an exact `--allow-origin` for active interactions.
+Use `./hei-web --help` for the full command list. Only replay active steps in a controlled test environment. The `run` command requires `--execute` and an exact `--allow-origin` for active interactions.
 
 ## Project status
 
-The benchmark and command-line tool are available. The browser extension is deferred. The original `accessiblemcp` command still works, and the workspace packages retain their `@accessiblemcp` names. See the [HEI proposal](docs/hei.md) for how the method could apply beyond the web.
+The benchmark, command-line tool and [HEI Inspector Chrome extension](apps/extension/README.md) are available. The extension lets you select page controls, compare instructions and export a mapping for CLI replay. The original `accessiblemcp` command still works, and the workspace packages retain their `@accessiblemcp` names. See the [HEI proposal](docs/hei.md) for how the method could apply beyond the web.
 
 HEI is a proposed testing method. Each finding applies to a specific task, role and observed interface. A passing result does not establish WCAG compliance or tell you what a screen reader actually announced. Other interfaces, including wearables and neural input systems, remain research topics.
 

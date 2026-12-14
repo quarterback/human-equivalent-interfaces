@@ -3,7 +3,7 @@ name: benchmark
 on:
   pull_request:
   push:
-    branches: [main, hei-web]
+    branches: [main, hei-web, hei-inspector]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,12 @@ jobs:
       - run: pnpm --filter @accessiblemcp/cli exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test
+      - run: pnpm package:extension
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-24.04'
+        with:
+          name: hei-inspector
+          path: artifacts/hei-inspector.zip
       - run: pnpm test:benchmark
       - run: pnpm build:demo
       - run: pnpm package:cli
@@ -40,6 +46,7 @@ jobs:
             artifacts/pkg/INSTALL.txt
           retention-days: 14
       - run: pnpm test:native
+      - run: pnpm test:npm
       - uses: actions/upload-artifact@v4
         if: always()
         with:

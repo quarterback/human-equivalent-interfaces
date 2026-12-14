@@ -5,7 +5,8 @@
  * 2 invalid input or refused execution, 3 coverage/adapter incompatible,
  * 4 internal error. Mixed failures use precedence 4, 2, 3, 1, 0.
  */
-import { realpathSync, readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { mkdtempSync, rmSync, realpathSync, readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, resolve, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -136,7 +137,7 @@ function evaluateRunExit(
 
 const HELP = `Human-Equivalent Interfaces (HEI) — WebMCP benchmark
 
-Usage: hei <command> [options] (alias: accessiblemcp)
+Usage: hei-web <command> [options]
 Browser options: --browser-path PATH --launch-arg=--enable-features=WebMCP
 
 Commands:
@@ -201,8 +202,7 @@ async function cmdDoctor(args: Args): Promise<number> {
 <script>window.__accessiblemcpBenchmark = { name: "accessiblemcp-benchmark", schemaVersion: "1.0.0" };</script>
 </body></html>`;
     const serverModule = await loadRunner();
-    const tmp = join(ROOT, "artifacts/.doctor-probe");
-    mkdirSync(tmp, { recursive: true });
+    const tmp = mkdtempSync(join(tmpdir(), "hei-doctor-"));
     writeFileSync(join(tmp, "index.html"), probeHtml);
     const server = await serverModule.serveBenchmark(tmp, 0);
     try {
@@ -233,6 +233,7 @@ async function cmdDoctor(args: Args): Promise<number> {
       });
     } finally {
       await server.close();
+      rmSync(tmp, { recursive: true, force: true });
     }
     await browser.close();
   } else {
@@ -253,7 +254,7 @@ async function cmdDoctor(args: Args): Promise<number> {
 
 async function cmdValidate(args: Args): Promise<number> {
   const file = args._[1];
-  if (!file) throw new CliError(2, "usage: accessiblemcp validate <mapping.json>");
+  if (!file) throw new CliError(2, "usage: hei-web validate <mapping.json>");
   if (!existsSync(file)) throw new CliError(2, `mapping not found: ${file}`);
   const text = readFileSync(file, "utf8");
   const contracts = await import("@accessiblemcp/contracts");
@@ -329,7 +330,7 @@ async function cmdBenchmarkRun(args: Args): Promise<number> {
 
 async function cmdInspect(args: Args): Promise<number> {
   const url = args._[1];
-  if (!url) throw new CliError(2, "usage: accessiblemcp inspect <url> [--json]");
+  if (!url) throw new CliError(2, "usage: hei-web inspect <url> [--json]");
   let target: URL;
   try {
     target = new URL(url);
@@ -411,7 +412,7 @@ function enforceReplayPolicy(
 async function cmdRun(args: Args): Promise<number> {
   const file = args._[1];
   const baseUrl = flag(args, "base-url");
-  if (!file || !baseUrl) throw new CliError(2, "usage: accessiblemcp run <mapping.json> --base-url URL [options]");
+  if (!file || !baseUrl) throw new CliError(2, "usage: hei-web run <mapping.json> --base-url URL [options]");
   if (!existsSync(file)) throw new CliError(2, `mapping not found: ${file}`);
   const mappingText = readFileSync(file, "utf8");
   const contracts = await import("@accessiblemcp/contracts");
@@ -510,7 +511,7 @@ async function cmdRun(args: Args): Promise<number> {
 
 async function cmdCompare(args: Args): Promise<number> {
   const [beforePath, afterPath] = [args._[1], args._[2]];
-  if (!beforePath || !afterPath) throw new CliError(2, "usage: accessiblemcp compare <before.json> <after.json> [--out DIR]");
+  if (!beforePath || !afterPath) throw new CliError(2, "usage: hei-web compare <before.json> <after.json> [--out DIR]");
   const contracts = await import("@accessiblemcp/contracts");
   const engine = await import("@accessiblemcp/engine");
   const reports = await import("@accessiblemcp/reports");
@@ -556,7 +557,7 @@ async function cmdCompare(args: Args): Promise<number> {
 
 async function cmdReport(args: Args): Promise<number> {
   const file = args._[1];
-  if (!file) throw new CliError(2, "usage: accessiblemcp report <report.json> [--format html|json|text] [--output FILE]");
+  if (!file) throw new CliError(2, "usage: hei-web report <report.json> [--format html|json|text] [--output FILE]");
   const report = readJsonFile(file, "report") as import("@accessiblemcp/contracts").Report;
   if (typeof report !== "object" || report === null || !("findings" in report)) {
     throw new CliError(2, "not an AccessibleMCP report");
@@ -587,7 +588,7 @@ async function main(): Promise<number> {
     return !command && !hasFlag(args, "help") ? 2 : 0;
   }
   if (command === "--version" || command === "version") {
-    out(`hei ${VERSION}`);
+    out(`hei-web ${VERSION}`);
     out(`schema ${(await import("@accessiblemcp/contracts")).SCHEMA_VERSION} · rule set ${(await import("@accessiblemcp/contracts")).RULE_SET_VERSION}`);
     return 0;
   }
@@ -600,7 +601,7 @@ async function main(): Promise<number> {
     case "benchmark":
       if (args._[1] === "serve") return await cmdBenchmarkServe(args);
       if (args._[1] === "run") return await cmdBenchmarkRun(args);
-      throw new CliError(2, "usage: accessiblemcp benchmark serve|run");
+      throw new CliError(2, "usage: hei-web benchmark serve|run");
     case "inspect":
       return await cmdInspect(args);
     case "run":
