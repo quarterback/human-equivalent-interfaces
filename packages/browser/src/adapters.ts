@@ -77,7 +77,7 @@ export class NativeAdapter {
     try {
       const res = await this.page.evaluate<{ found: boolean; location: "document" | "navigator" | null; tools?: ToolRecord[] }>(collectToolsScript);
       if (!res.found) return { status: "unsupported", tools: [], apiLocation: null, type: "native" };
-      return { status: "supported_zero_tools", tools: res.tools ?? [], apiLocation: res.location, type: "native" };
+      return { status: res.tools?.length ? "supported" : "supported_zero_tools", tools: res.tools ?? [], apiLocation: res.location, type: "native" };
     } catch (e) {
       return { status: "failed", tools: [], apiLocation: null, type: "native", error: String(e) };
     }
@@ -150,7 +150,7 @@ export class SimulatedAdapter {
           : {}),
       };
     });
-    return { status: "supported_zero_tools", tools, apiLocation: null, type: "simulated" };
+    return { status: tools.length ? "supported" : "supported_zero_tools", tools, apiLocation: null, type: "simulated" };
   }
 
   async call(name: string, args: unknown): Promise<unknown> {

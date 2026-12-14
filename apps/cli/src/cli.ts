@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * accessiblemcp — compare what people and agents can do on the web.
+ * Human-Equivalent Interfaces (HEI) — WebMCP benchmark
  * One executable (spec §6). Exit codes: 0 ok, 1 policy/expectation failed,
  * 2 invalid input or refused execution, 3 coverage/adapter incompatible,
  * 4 internal error. Mixed failures use precedence 4, 2, 3, 1, 0.
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
+import { realpathSync, readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, resolve, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -50,7 +50,9 @@ function parseArgs(argv: string[]): Args {
     }
     if (a.startsWith("--")) {
       const eq = a.indexOf("=");
-      if (eq > 0) {
+      if (a === "--launch-arg" && argv[i + 1]?.startsWith("--")) {
+        out.flags.set("launch-arg", argv[++i]!);
+      } else if (eq > 0) {
         out.flags.set(a.slice(2, eq), a.slice(eq + 1));
       } else if (i + 1 < argv.length && !argv[i + 1]!.startsWith("--")) {
         out.flags.set(a.slice(2), argv[++i]!);
@@ -132,9 +134,10 @@ function evaluateRunExit(
   return 0;
 }
 
-const HELP = `accessiblemcp — compare what people and agents can do on the web.
+const HELP = `Human-Equivalent Interfaces (HEI) — WebMCP benchmark
 
-Usage: accessiblemcp <command> [options]
+Usage: hei <command> [options] (alias: accessiblemcp)
+Browser options: --browser-path PATH --launch-arg=--enable-features=WebMCP
 
 Commands:
   --version                     print version
@@ -173,10 +176,11 @@ async function cmdDoctor(args: Args): Promise<number> {
     detail: `Node ${process.version} (engines: >=24 <25)`,
   });
 
-  let browserPath = flag(args, "browser-path");
+  const browserPath = flag(args, "browser-path");
   let browser;
   try {
     browser = await chromium.launch({
+      args: flag(args, "launch-arg")?.split(" ") ?? [],
       ...(browserPath ? { executablePath: browserPath } : {}),
     });
     checks.push({ id: "browser-launch", ok: true, detail: `${browser.version()}${browserPath ? ` (override: ${browserPath})` : ""}` });
@@ -291,6 +295,11 @@ async function cmdBenchmarkRun(args: Args): Promise<number> {
   const cases = flag(args, "case")
     ? flag(args, "case")!.split(",").map((s) => s.trim())
     : undefined;
+  if (hasFlag(args, "case") && (!cases || cases.some(id => !/^AD-\d{3}$/.test(id) || !existsSync(join(ROOT, "cases", id, "mapping.json"))))) {
+    throw new CliError(2, "unknown benchmark case (example: --case AD-003)");
+  }
+  const executablePath = flag(args, "browser-path");
+  const launchArgs = flag(args, "launch-arg")?.split(" ");
   const outDir = flag(args, "out") ?? join(process.cwd(), "artifacts", "suite");
   let result;
   try {
@@ -300,6 +309,8 @@ async function cmdBenchmarkRun(args: Args): Promise<number> {
       outDir,
       adapter,
       ...(cases ? { cases } : {}),
+      ...(executablePath ? { executablePath } : {}),
+      ...(launchArgs ? { launchArgs } : {}),
       log: hasFlag(args, "json") ? () => {} : (l) => out(l),
     });
   } catch (e) {
@@ -312,7 +323,7 @@ async function cmdBenchmarkRun(args: Args): Promise<number> {
     emitJson({ adapter, total: result.total, failures: result.failures, manifest: result.manifestPath });
   }
   if (result.failures > 0) return 1;
-  out(`benchmark OK: ${result.total} primary assertions matched expected outcomes`);
+  if (!hasFlag(args, "json")) out(`benchmark OK: ${result.total} primary assertions matched expected outcomes`);
   return 0;
 }
 
@@ -370,6 +381,9 @@ function enforceReplayPolicy(
   args: Args,
 ): void {
   const origin = new URL(baseUrl).origin;
+  if (!["http:", "https:"].includes(new URL(baseUrl).protocol) || new URL(mapping.path, baseUrl).origin !== origin) {
+    throw new CliError(2, "mapping path must stay on the HTTP(S) base origin");
+  }
   const hasActiveHumanOps = mapping.human.steps.some((s) =>
     ["click", "press", "fill", "select", "attach"].includes(s.op),
   );
@@ -426,9 +440,10 @@ async function cmdRun(args: Args): Promise<number> {
   const inputsPath = flag(args, "inputs");
   let inputs: Record<string, unknown> = {};
   if (inputsPath) {
-    const abs = resolve(inputsPath);
-    const mappingDir = resolve(dirname(file));
-    if (!abs.startsWith(mappingDir)) {
+    if (!existsSync(inputsPath)) throw new CliError(2, "inputs file not found");
+    const abs = realpathSync(inputsPath);
+    const mappingDir = dirname(realpathSync(file));
+    if (dirname(abs) !== mappingDir && !abs.startsWith(mappingDir + "/")) {
       throw new CliError(2, `refused: --inputs file ${abs} is outside the mapping's directory ${mappingDir} (out-of-scope input files are refused)`);
     }
     inputs = readJsonFile(abs, "inputs file") as Record<string, unknown>;
@@ -572,7 +587,7 @@ async function main(): Promise<number> {
     return !command && !hasFlag(args, "help") ? 2 : 0;
   }
   if (command === "--version" || command === "version") {
-    out(`accessiblemcp ${VERSION}`);
+    out(`hei ${VERSION}`);
     out(`schema ${(await import("@accessiblemcp/contracts")).SCHEMA_VERSION} · rule set ${(await import("@accessiblemcp/contracts")).RULE_SET_VERSION}`);
     return 0;
   }

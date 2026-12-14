@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "bin": {
+    "hei": "./dist/cli.js",
     "accessiblemcp": "./dist/cli.js"
   },
   "exports": {
@@ -25,6 +26,7 @@
   "devDependencies": {
     "@types/node": "24.0.10",
     "esbuild": "0.24.0",
-    "playwright": "^1.49.1"
+    "playwright": "^1.49.1",
+    "postject": "1.0.0-alpha.6"
   }
 }

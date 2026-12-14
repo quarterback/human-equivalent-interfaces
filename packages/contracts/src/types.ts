@@ -205,6 +205,7 @@ export interface ReviewedException {
 }
 
 export const ADAPTER_STATUSES = [
+  "supported",
   "supported_zero_tools",
   "unsupported",
   "access_denied",

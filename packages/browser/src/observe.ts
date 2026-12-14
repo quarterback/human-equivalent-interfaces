@@ -49,7 +49,7 @@ export async function observeR03(
   const ref = toolRefs.find((t) => t.alias === check.agentSource.tool);
   const toolName = ref?.name ?? check.agentSource.tool;
   const tool = adapter.tools.find((t) => t.name === toolName);
-  if (adapter.status !== "supported_zero_tools") {
+  if (adapter.status !== "supported" && adapter.status !== "supported_zero_tools") {
     agent = { state: "unknown", evidence: [] };
     diagnostics.push(`adapter status ${adapter.status}`);
   } else if (!tool) {

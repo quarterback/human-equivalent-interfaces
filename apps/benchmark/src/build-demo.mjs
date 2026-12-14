@@ -5,7 +5,7 @@
  * generated separately by running the simulated suite and is always labeled
  * with when and how it was captured — never implied to come from the visitor.
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync } from "node:fs";
+import { rmSync, existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,7 +13,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../..");
 const CASES = join(ROOT, "cases");
 const DEMO = join(ROOT, "apps/benchmark/public/demo");
-const CAPTURED = new Date().toISOString().slice(0, 10);
+const evidenceSrc = join(ROOT, "artifacts/suite");
+const variants = ["broken", "fixed"];
+const complete = caseIds().every(id => variants.every(v => existsSync(join(evidenceSrc, id, v, "report.json"))));
+rmSync(DEMO, { recursive: true, force: true });
 
 const RULES = {
   R01: "Capability discovery in the declared region",
@@ -48,7 +51,7 @@ function page(title, body) {
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
-    <title>${esc(title)} — AccessibleMCP demo</title>
+    <title>${esc(title)} — HEI Web demo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="../../assets/style.css" />
     <style>nav ul { list-style: none; padding-left: 0; } nav li { margin: 0.25rem 0; }</style>
@@ -90,8 +93,8 @@ function generate() {
     .join("\n");
   writeFileSync(
     join(DEMO, "index.html"),
-    page("Benchmark index", `      <h1>AccessibleMCP benchmark</h1>
-      <p>Compare what people and agents can do on the web. Eight fictional services, each with a broken and a corrected build, exercised by the same reviewed mapping.</p>
+    page("Benchmark index", `      <h1>Human-Equivalent Interfaces</h1>
+      <p>HEI Web compares what people can do on a website with what its WebMCP tools allow. Try eight tasks across four fictional services. Each task has a broken version and a correction.</p>
       <p>These fixtures contain <strong>intentional defects</strong> confined to the named surfaces. Nothing here is advice about a real service.</p>
       <h2>Scenarios and tested dimensions</h2>
       <table>
@@ -102,7 +105,7 @@ ${rows}
       </table>
       <h2>Browser support</h2>
       <p>${esc(SUPPORT)}</p>
-      <p><a href="rules.html">Rule catalog</a> · <a href="evidence/">Precomputed evidence</a></p>
+      <p><a href="rules.html">Rule catalog</a> · ${complete ? '<a href="evidence/">Precomputed evidence</a>' : 'Run pnpm test:benchmark and pnpm build:demo to include evidence.'}</p>
       <p>Every case offers: try the task (broken build), inspect the evidence, see the correction, and reset. Walkthroughs describe each intentionally inaccessible example in text.</p>`),
   );
 
@@ -132,7 +135,7 @@ ${ruleRows}
       <p>Rule under test: <strong>${m.checks[0].rule}</strong> — ${esc(RULES[m.checks[0].rule] ?? "")}.</p>
       <ul>
         <li><a href="../../cases/${id}/broken/">Try the task</a> (broken build)</li>
-        <li><a href="../evidence/${id}-broken.html">Inspect the evidence</a> (precomputed)</li>
+        ${complete ? `<li>Inspect the evidence for the <a href="../evidence/${id}-broken.html">original</a> and <a href="../evidence/${id}-fixed.html">correction</a></li>` : ""}
         <li><a href="../../cases/${id}/fixed/">See the correction</a> (fixed build)</li>
         <li><a href="../../cases/${id}/broken/?reset=1">Reset</a> (clears this tab's fixture state and returns to the task)</li>
         <li><a href="../mappings/${id}-mapping.json">Download the mapping</a> (the same reviewed mapping runs on both builds)</li>
@@ -149,16 +152,16 @@ ${ruleRows}
 generate();
 
 // Evidence: copy precomputed reports if they exist; otherwise say how to make them.
-const evidenceSrc = join(ROOT, "artifacts/suite-simulated");
+
 const evidenceOut = join(DEMO, "evidence");
 mkdirSync(evidenceOut, { recursive: true });
 let made = 0;
-try {
+if (complete) {
   for (const id of caseIds()) {
     for (const variant of ["broken", "fixed"]) {
       const src = join(evidenceSrc, id, variant, "report.json");
       const report = JSON.parse(readFileSync(src, "utf8"));
-      const f = report.findings[0];
+      if (report.adapter.type !== "simulated") throw new Error("Expected simulated evidence");
       const rows = report.findings
         .map(
           (x) =>
@@ -177,7 +180,7 @@ try {
         join(evidenceOut, `${id}-${variant}.html`),
         page(`${id} ${variant} evidence`, `      <p><a href="../cases/${id}.html">Back to the case</a> · <a href="../index.html">Index</a></p>
       <h1>Evidence · ${id} · ${variant}</h1>
-      <p><strong>Provenance:</strong> precomputed on the build host with the <strong>simulated adapter</strong> on ${CAPTURED}. Your browser did not produce these results. Rule set ${report.ruleSetVersion}; adapter ${report.adapter.type} [${report.adapter.status}].</p>
+      <p><strong>Provenance:</strong> precomputed on the build host with the <strong>simulated adapter</strong> at ${esc(report.startedAt)}. Your browser did not produce these results. Rule set ${report.ruleSetVersion}; adapter ${report.adapter.type} [${report.adapter.status}].</p>
       <h2>Findings</h2>
       <table><thead><tr><th>Key</th><th>Raw</th><th>Result</th><th>Reason</th><th>Shared failure</th></tr></thead><tbody>
 ${rows}
@@ -195,7 +198,7 @@ ${evidenceRows}
   writeFileSync(
     join(evidenceOut, "index.html"),
     page("Evidence index", `      <h1>Precomputed evidence</h1>
-      <p>Captured on the build host with the simulated adapter on ${CAPTURED}. These results are static; your browser did not produce them.</p>
+      <p>Captured on the build host with the simulated adapter at the time shown on each report. These results are static; your browser did not produce them.</p>
       <ul>
 ${caseIds()
   .map(
@@ -207,6 +210,5 @@ ${caseIds()
       <p><a href="../index.html">Back to the index</a></p>`),
   );
   console.log(`evidence: ${made} report pages`);
-} catch (e) {
-  console.log(`evidence skipped: ${String(e).split("\n")[0]} (run the simulated suite first)`);
+
 }

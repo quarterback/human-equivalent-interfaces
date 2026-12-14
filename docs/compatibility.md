@@ -27,3 +27,7 @@ Recorded per decision 0001: native evidence names the exact build, platform, fla
 - Extension integration (Gate 4).
 
 A simulated run alone is not native release acceptance (decision 0001). Update this table whenever the pinned browser changes.
+
+## HEI Web follow-up, December 2026
+
+Linux x64, Node 24.24.0, Playwright 1.66.0, Chromium headless shell 158.0.8127.0 from @sparticuz/chromium. The browser CDN was unavailable locally. Simulated and native suites each matched 16 of 16 expectations. Native used `--enable-features=WebMCP`. This verifies a particular build and configuration. Screen reader output and macOS executable startup remain separate checks.

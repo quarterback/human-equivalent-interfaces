@@ -212,3 +212,27 @@ test("unknown command and --help", async () => {
   const unknown = await runCli(["frobnicate"]);
   assert.equal(unknown.code, 2);
 });
+
+test("benchmark honors browser overrides and emits one JSON document", { timeout: 60000 }, async () => {
+  const dir = join(WORK, "benchmark-json");
+  const args = ["benchmark", "run", "--case", "AD-003", "--adapter", "simulated", "--json", "--out", dir];
+  const missing = await runCli([...args, "--browser-path", join(WORK, "no-such-browser")]);
+  assert.equal(missing.code, 3);
+  const actual = await runCli(args);
+  assert.equal(actual.code, 0, actual.stderr);
+  assert.equal(JSON.parse(actual.stdout).total, 2);
+  const report = JSON.parse(readFileSync(join(dir, "AD-003/broken/report.json"), "utf8"));
+  assert.equal(report.adapter.status, "supported");
+  const invalid = await runCli(["benchmark", "run", "--case", "unknown"]);
+  assert.equal(invalid.code, 2);
+});
+
+test("replay refuses mapping paths outside the selected origin", async () => {
+  const mapping = JSON.parse(readFileSync(join(REPO_ROOT, "cases/AD-003/mapping.json"), "utf8"));
+  mapping.path = "https://other.example/";
+  const path = join(WORK, "wrong-origin.json");
+  mkdirSync(WORK, { recursive: true });
+  writeFileSync(path, JSON.stringify(mapping));
+  const r = await runCli(["run", path, "--base-url", "https://example.org/"]);
+  assert.equal(r.code, 2);
+});

@@ -116,6 +116,7 @@ export async function runMapping(options: RunOptions): Promise<RunResult> {
         adapter = options.adapter === "native" ? new NativeAdapter(page) : new SimulatedAdapter(page);
       }
       adapterObs = await adapter.collect();
+      if (probe && options.adapter === "native") probe.status = adapterObs.status;
       if (adapterObs.error) diagnostics.push(adapterObs.error);
     };
 

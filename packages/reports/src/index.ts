@@ -60,7 +60,7 @@ export function buildReport(input: ReportInput): Report {
 /** Plain-text terminal summary (spec §6: deterministic ordering). */
 export function renderText(report: Report): string {
   const lines: string[] = [];
-  lines.push(`AccessibleMCP report ${report.runId}`);
+  lines.push(`HEI Web report ${report.runId}`);
   lines.push(`mapping: ${report.mappingId} (digest ${report.mappingDigest.slice(0, 12)}…)`);
   lines.push(`adapter: ${report.adapter.type} [${report.adapter.status}]`);
   lines.push(
@@ -154,7 +154,7 @@ ${ev(f.agent.evidence) || "          <li>none</li>"}
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
-    <title>AccessibleMCP report — ${esc(report.mappingId)}</title>
+    <title>HEI Web report — ${esc(report.mappingId)}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
@@ -165,7 +165,7 @@ ${ev(f.agent.evidence) || "          <li>none</li>"}
   </head>
   <body>
     <main>
-      <h1>AccessibleMCP report</h1>
+      <h1>HEI Web report</h1>
       <p class="meta">Run <code>${esc(report.runId)}</code> · started ${esc(report.startedAt)} · engine v${
         esc(report.engineVersion)
       } · rule set v${esc(report.ruleSetVersion)}</p>
@@ -224,7 +224,7 @@ export function renderComparisonHtml(c: ComparisonView): string {
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
-    <title>AccessibleMCP comparison</title>
+    <title>HEI Web comparison</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }

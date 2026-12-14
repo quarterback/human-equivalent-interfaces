@@ -60,7 +60,7 @@ async function agentCall(input: ObserverInput, args: unknown, toolAlias?: string
   const name = toolAlias
     ? (input.toolRefs.find((t) => t.alias === toolAlias) ?? input.toolRefs.find((t) => t.name === toolAlias))?.name
     : resolveToolName(input);
-  if (input.adapter.status !== "supported_zero_tools" || !name) return { ok: false, error: "adapter unsupported or tool alias unresolved" };
+  if (input.adapter.status !== "supported" || !name) return { ok: false, error: "adapter unsupported or tool alias unresolved" };
   if (!input.adapter.tools.some((t) => t.name === name)) return { ok: false, error: `tool not enumerated: ${name}` };
   try {
     return { ok: true, value: await input.call(name, args) };
@@ -264,7 +264,7 @@ export async function observeR04(input: ObserverInput): Promise<RuleObservation>
   const tool = input.adapter.tools.find((t) => t.name === resolveToolName(input));
   let agent: SideObservation;
   const idA = eid("a");
-  if (input.adapter.status !== "supported_zero_tools" || !tool) {
+  if (input.adapter.status !== "supported" || !tool) {
     diagnostics.push("agent path: tool unavailable");
     agent = { state: "unknown", evidence: [] };
   } else {

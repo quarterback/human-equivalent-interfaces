@@ -77,3 +77,12 @@ Running log per spec §9: commands, verified outcomes, design deviations, unreso
 11. `inspect` exits 0 with limitations listed when the API is unavailable (inventory-with-limitations is the product); `run` treats adapter-unsupported as exit 3.
 
 **Next (Gate 4).** Chrome extension: MV3 side panel, inspect/choose/locate/describe/compare/export/reopen flow, picker content script, drafts in session storage, keyboard authoring. Then Gate 5 handoff (license attribution, CONTRIBUTING, PRIVACY, changelog, compatibility matrix final).
+
+## 2026-12-14 — HEI Web and Gate 3 follow-up
+
+The desktop archive matched all 117 files in commit 1faa07f. Gate 4 remains deferred. HEI Web retains the original command alias and mapping identifiers.
+
+- Corrected browser override handling, JSON output, case validation and adapter reporting. Populated registries now report `supported`. Empty registries keep `supported_zero_tools`. Earlier reports may label a populated registry as empty.
+- Rebuilt the static demo from the actual simulated suite directory. Reports carry their recorded timestamps. Before a suite runs, the demo omits unavailable evidence links.
+- Bundled Playwright, the runtime and fixtures with the executable. Added clean-directory smoke checks and a Linux and macOS CI matrix. Mac startup still needs verification.
+- Local Linux x64 checks passed with Chromium 158.0.8127.0. All 44 tests passed. Native and simulated suites each matched 16 expectations. The packaged server returned all 76 linked demo URLs. The Linux binary passed a standalone AD-003 run, report and comparison.

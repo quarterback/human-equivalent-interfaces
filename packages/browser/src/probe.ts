@@ -49,5 +49,5 @@ export function statusFromProbe(facts: {
   if (facts.accessError === "SecurityError") return "access_denied";
   if (!facts.methods.getTools || !facts.methods.executeTool) return "unsupported";
   if (facts.toolCount === null) return "failed";
-  return "supported_zero_tools"; // count carried separately by the adapter
+  return facts.toolCount ? "supported" : "supported_zero_tools";
 }

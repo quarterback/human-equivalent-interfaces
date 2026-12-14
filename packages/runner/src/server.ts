@@ -29,7 +29,7 @@ export async function serveBenchmark(root: string, port = 0): Promise<StaticServ
         let pathname = decodeURIComponent(url.pathname);
         if (pathname.endsWith("/")) pathname += "index.html";
         const filePath = normalize(join(root, pathname));
-        if (!filePath.startsWith(normalize(root))) {
+        if (!filePath.startsWith(normalize(root + "/"))) {
           res.writeHead(403).end("forbidden");
           return;
         }

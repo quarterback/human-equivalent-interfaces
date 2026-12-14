@@ -3,11 +3,19 @@ name: benchmark
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, hei-web]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   fixture-expectations:
-    runs-on: macos-14
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,14 +25,26 @@ jobs:
         with:
           version: 9.15.9
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @accessiblemcp/cli exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test
-      - name: Simulated benchmark suite (fixture expectations)
-        run: pnpm test:benchmark
-      - name: Upload sanitized reports
-        if: always()
-        uses: actions/upload-artifact@v4
+      - run: pnpm test:benchmark
+      - run: pnpm build:demo
+      - run: pnpm package:cli
+      - run: node apps/cli/scripts/smoke-package.mjs
+      - uses: actions/upload-artifact@v4
         with:
-          name: benchmark-reports
-          path: artifacts/suite/
+          name: hei-${{ matrix.os }}
+          path: |
+            artifacts/pkg/hei-v*
+            artifacts/pkg/INSTALL.txt
+          retention-days: 14
+      - run: pnpm test:native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-reports-${{ matrix.os }}
+          path: |
+            artifacts/suite/
+            artifacts/suite-native/
           retention-days: 14
