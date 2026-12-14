@@ -147,7 +147,7 @@ Commands:
   benchmark serve [--port N]    serve the bundled static demo on loopback
   benchmark run [--case AD-003 ...] [--adapter simulated|native] [--out DIR]
                                 run both variants of selected cases against expectations
-  compare-views <url> [--json] [--out DIR]  compare labels with a Playwright AI snapshot
+  compare-views <url> [--json] [--out DIR]  compare what people see with a Playwright AI snapshot
   inspect <url> [--json]        enumerate tool metadata and human controls (no actions)
   run <mapping.json> --base-url URL [--adapter A] [--inputs F] [--exceptions F]
       [--out DIR] [--headed] [--execute] [--allow-origin ORIGIN]
@@ -357,6 +357,8 @@ async function cmdInspect(args: Args): Promise<number> {
     await page.waitForTimeout(250); // bounded readiness for enumeration only
     const probe = await loadBrowser();
     if (views) {
+      // Late content changes what each view holds; wait briefly for the network to settle.
+      await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       const report = await probe.compareViews(page);
       const dir = flag(args,"out");
       if (dir) {
@@ -372,6 +374,17 @@ async function cmdInspect(args: Args): Promise<number> {
           out(JSON.stringify([item.visible, item.accessibility?.name ?? null, item.agent?.name ?? null, item.review]));
         }
         out(report.limitations);
+        const t = report.text;
+        out("");
+        out("Text only in the agent snapshot ("+t.agentOnly.length+")");
+        for (const x of t.agentOnly) out(JSON.stringify([x.text, x.reason, ...(x.mentionsSoftware ? ["mentions AI or agents"] : [])]));
+        out("Text people see that the agent snapshot lacks ("+t.peopleOnly.length+")");
+        for (const x of t.peopleOnly) out(JSON.stringify([x.text, x.reason]));
+        out("Text people see that the accessibility tree lacks ("+t.hiddenFromAssistiveTech.length+")");
+        for (const x of t.hiddenFromAssistiveTech) out(JSON.stringify([x.text, x.reason]));
+        out("Images and canvases without a text alternative ("+t.visualOnly.length+")");
+        for (const x of t.visualOnly) out(JSON.stringify([x.kind, Math.round(x.box.x)+", "+Math.round(x.box.y)+" px", x.box.width+"×"+x.box.height, x.alternative === "fallback" ? "canvas fallback content only" : "no text alternative"]));
+        out(report.textLimitations);
         if (dir) out("Saved "+join(dir,"index.html")+" and report.json");
       }
       return 0;

@@ -22,7 +22,9 @@ HEI Inspector compares page text with names it estimates from the page code. For
 
 Open `artifacts/views/index.html` and select **Show only items to review**. The CLI also writes `report.json`. Use `--json` for machine-readable output. The CLI opens a fresh Chromium session. It reads labels and matches controls by position against Playwright’s standard and AI snapshots. An unmatched control may have moved, overlapped another control or appeared in only one view.
 
-The scan covers up to 500 rendered controls and headings in the main document. It skips embedded documents, password fields and file inputs. Check icons, clipped content, offscreen text and custom controls manually. These comparisons do not establish accessibility conformance or predict how a particular screen reader or agent will behave. Review exports for personal information.
+The report also compares all page text. It lists text that Playwright’s AI snapshot contains but a sighted person cannot see, such as off-screen or 1-pixel text, with the reason. It lists text people can see that the AI snapshot or the standard accessibility snapshot lacks, such as text marked `aria-hidden`. Images and canvases without a text alternative appear for manual review, since a price or warning drawn in them reaches people only. Fields marked invalid without a linked error message are flagged. Screen-reader-only text is often intentional. Text that mentions AI or agents sorts first and is not a verdict.
+
+The scan covers up to 500 rendered controls and headings in the main document. It skips embedded documents, password fields and file inputs, and never reports field values. Check icons, clipped content, offscreen text and custom controls manually. These comparisons do not establish accessibility conformance or predict how a particular screen reader or agent will behave. Review exports for personal information.
 
 ## What the benchmark tests
 
