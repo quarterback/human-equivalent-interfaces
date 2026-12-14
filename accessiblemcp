@@ -1,0 +1,3 @@
+#!/bin/sh
+# Local executable shim (spec §6). The packaged binary lands in Gate 3 packaging.
+exec node "$(dirname "$0")/apps/cli/dist/cli.js" "$@"

@@ -35,6 +35,8 @@ export interface RunOptions {
   exceptions?: ReviewedException[];
   headed?: boolean;
   launchArgs?: string[];
+  /** Override the browser executable (separately installed Chrome/Chromium). */
+  executablePath?: string;
   /** Optional interception for tests (e.g., reintroduce a defect). */
   beforeGoto?: (page: Page) => Promise<void>;
 }
@@ -63,13 +65,17 @@ export async function runMapping(options: RunOptions): Promise<RunResult> {
   // --- Offline validation (spec §6: never open a browser on invalid input) ---
   const limitProblems = checkImportLimits(options.mappingText);
   if (limitProblems.length > 0) throw new RunRefusal(`import limits violated: ${limitProblems.join("; ")}`);
-  const validation = makeValidator().validateMapping(options.mappingRaw);
+  const validation = (await makeValidator()).validateMapping(options.mappingRaw);
   if (!validation.valid) {
     const first = validation.issues[0];
     throw new RunRefusal(`invalid mapping at ${first?.pointer}: ${first?.message} (${first?.correction})`);
   }
 
-  const browser: Browser = await chromium.launch({ headless: !options.headed, args: options.launchArgs ?? [] });
+  const browser: Browser = await chromium.launch({
+    headless: !options.headed,
+    args: options.launchArgs ?? [],
+    ...(options.executablePath ? { executablePath: options.executablePath } : {}),
+  });
   try {
     const context = await browser.newContext();
     const page = await context.newPage();

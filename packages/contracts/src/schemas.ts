@@ -1,13 +1,20 @@
-import { createRequire } from "node:module";
 import type { ErrorObject } from "ajv";
 import { CHANNELS, PRESS_KEYS, RULE_IDS, SCHEMA_VERSION, STEPS_OPS } from "./types.js";
 
-const require = createRequire(import.meta.url);
-// CJS/ESM interop shim: ajv/dist/2020 resolves to the class at runtime, but
-// NodeNext types surface the module namespace.
-const Ajv2020 = require("ajv/dist/2020.js") as new (opts?: Record<string, unknown>) => {
+type Ajv2020Ctor = new (opts?: Record<string, unknown>) => {
   compile(schema: unknown): { (data: unknown): boolean; errors?: ErrorObject[] | null };
 };
+
+// Loaded lazily so bundled distributions (single-executable builds) can inline
+// the dependency; ESM dynamic import handles the CJS module without interop.
+let cached: Ajv2020Ctor | null = null;
+async function loadAjv(): Promise<Ajv2020Ctor> {
+  if (!cached) {
+    const mod = (await import("ajv/dist/2020.js")) as unknown as { default?: Ajv2020Ctor };
+    cached = (mod.default ?? mod) as Ajv2020Ctor;
+  }
+  return cached;
+}
 
 const locatorSchema = {
   type: "object",
@@ -206,7 +213,8 @@ function hintFor(e: ErrorObject): string {
   return "see JSON Schema draft 2020-12 validation rules for this keyword";
 }
 
-export function makeValidator() {
+export async function makeValidator() {
+  const Ajv2020 = await loadAjv();
   const ajv = new Ajv2020({ allErrors: true, strict: true, formats: { uri: true, date: true, "date-time": true } });
   const validateMappingRaw: { (data: unknown): boolean; errors?: ErrorObject[] | null } = ajv.compile(mappingSchema as never);
   const validateExceptionRaw: { (data: unknown): boolean; errors?: ErrorObject[] | null } = ajv.compile(exceptionSchema as never);

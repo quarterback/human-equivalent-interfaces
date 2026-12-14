@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "benefits.monthly-income",
+  "title": "Report monthly income",
+  "locale": "en-US",
+  "role": "applicant",
+  "path": "./",
+  "ready": { "css": "[data-ready='true']" },
+  "agent": {
+    "tools": [{ "name": "report_income", "alias": "incomeTool" }]
+  },
+  "human": {
+    "targets": {
+      "group": { "css": "#income-group" },
+      "amount": { "role": "spinbutton", "name": "Monthly income" }
+    },
+    "steps": [{ "op": "observe", "checkpoint": "before-entry" }]
+  },
+  "checks": [
+    {
+      "id": "gross-income",
+      "rule": "R03",
+      "checkpoint": "before-entry",
+      "agentSource": {
+        "tool": "incomeTool",
+        "pointer": "/inputSchema/properties/income/description"
+      },
+      "humanSource": {
+        "target": "amount",
+        "scope": "group",
+        "channels": ["visibleGuidance", "accessibleDescription"]
+      },
+      "fact": {
+        "id": "gross-before-tax",
+        "acceptedPhrases": [
+          "Enter gross monthly income before taxes.",
+          "Enter your monthly pay before taxes."
+        ]
+      }
+    }
+  ]
+}

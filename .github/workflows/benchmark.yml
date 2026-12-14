@@ -1,0 +1,30 @@
+name: benchmark
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  fixture-expectations:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+      - name: Simulated benchmark suite (fixture expectations)
+        run: pnpm test:benchmark
+      - name: Upload sanitized reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-reports
+          path: artifacts/suite/
+          retention-days: 14

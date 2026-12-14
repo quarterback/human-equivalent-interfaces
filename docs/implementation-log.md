@@ -59,3 +59,21 @@ Running log per spec §9: commands, verified outcomes, design deviations, unreso
 9. Playwright step timeouts map to `BudgetExhausted("step_time")` so the limit that ended a run is always named.
 
 **Next (Gate 3).** CLI (`accessiblemcp` executable: doctor/validate/benchmark/run/inspect/compare/report), exit-code matrix, `--execute` + `--allow-origin` replay policy, standalone packaging spike.
+
+## 2026-12-13 — Gate 3: ship the CLI (DONE)
+
+**Built.** `apps/cli` with every §6 command: `--version`, `doctor --json`, `benchmark serve`, `benchmark run`, `validate`, `inspect`, `run`, `compare`, `report`. Exit-code matrix with precedence 4>2>3>1>0; `--fail-on discrepancy|review|never` (never disables finding-based failures only — missing evidence still exits 3); replay policy (`--execute` + exact `--allow-origin`, mapping origin binding refusal, out-of-scope `--inputs` refusal); `--browser-path` override; `--json` single-document stdout with diagnostics on stderr. Standalone HTML report and comparison rendering (no remote assets, no scripts). Shared suite module; root `./accessiblemcp` shim; CI workflow running fixture expectations on PRs with sanitized report artifacts.
+
+**Verified (all acceptance commands from spec §6/§7 executed against the CLI).**
+- `--version` 0 · `validate` 0/2 paths · `doctor --json` (probe + handshake; correctly FAILs native without flag, exit 3) · `benchmark serve --port 4173` (clean SIGINT stop) · `benchmark run --adapter simulated` 16/16 exit 0 · `--case AD-003 --adapter native` exit 0 · `inspect <url> --json` (zero tools invoked) · `run` broken (exit 1 default; 0 with `--fail-on never`), fixed (exit 0), `compare` → resolved exit 0, `report --format html` offline.
+- Replay: AD-005 without `--execute` → 2; wrong `--allow-origin` → 2; correct pair → 0; out-of-scope inputs → 2; stale locator → 3; native without flag → 3.
+- `compare`: regression/shared-failure → 1; disappeared check → missing_coverage (never resolved); role mismatch → 3.
+- Secrets canary: no seeded value reaches stdout, report.json, or index.html.
+- Tests: 42/42 across contracts/engine/runner/cli (7 CLI test groups spawn the real binary).
+- Packaging: single-file esbuild bundle verified offline from a clean directory (version/validate/report/compare). SEA binary blocked: postject-injected Node segfaults at startup on this host including hello-world (decision 0004); Linux x64 unverified. `docs/packaging.md` records status honestly.
+
+**Design deviations added.**
+10. `makeValidator()` is async and loads Ajv lazily so the CLI bundles to one file without CJS interop hacks.
+11. `inspect` exits 0 with limitations listed when the API is unavailable (inventory-with-limitations is the product); `run` treats adapter-unsupported as exit 3.
+
+**Next (Gate 4).** Chrome extension: MV3 side panel, inspect/choose/locate/describe/compare/export/reopen flow, picker content script, drafts in session storage, keyboard authoring. Then Gate 5 handoff (license attribution, CONTRIBUTING, PRIVACY, changelog, compatibility matrix final).
