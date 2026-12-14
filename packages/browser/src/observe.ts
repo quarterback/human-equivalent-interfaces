@@ -172,7 +172,7 @@ export async function observeR03(
         channelStates.push(matched);
         if (dom.accessibleDescription !== "" && !matched) descWording = "unlisted";
       }
-      human = { state: channelStates.some(Boolean) ? "present" : "absent", evidence: ids, ...(descWording ? { wording: descWording } : {}) };
+      human = { state: channelStates.length > 0 && channelStates.every(Boolean) ? "present" : "absent", evidence: ids, ...(descWording ? { wording: descWording } : {}) };
     }
   }
 

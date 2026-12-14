@@ -224,7 +224,7 @@ export async function makeValidator() {
   return {
     validateMapping(doc: unknown): ValidationResult<never> {
       const ok = validateMappingRaw(doc);
-      const issues = [...(validateMappingRaw.errors ?? []).map(toIssue), ...(ok ? crossCheckMapping(doc) : [])];
+      const issues = [...(validateMappingRaw.errors ?? []).map(toIssue), ...crossCheckMapping(doc)];
       return { valid: ok && issues.length === 0, issues };
     },
     validateException(doc: unknown): ValidationResult<never> {

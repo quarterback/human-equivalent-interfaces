@@ -8,7 +8,14 @@ export function crossCheckMapping(doc: unknown): ValidationIssue[] {
     agent?: { tools?: { name: string; alias: string }[] };
     human?: {
       targets?: Record<string, unknown>;
-      steps?: { op?: string; target?: string; tool?: string; inputRef?: string; branch?: string; checkpoint?: string }[];
+      steps?: {
+        op?: string;
+        target?: string;
+        tool?: string;
+        inputRef?: string;
+        branch?: string;
+        checkpoint?: string;
+      }[];
     };
     checks?: {
       id: string;
@@ -18,17 +25,28 @@ export function crossCheckMapping(doc: unknown): ValidationIssue[] {
     }[];
   };
   if (!m || typeof m !== "object") return issues;
-  if (m.schemaVersion && !m.schemaVersion.startsWith("1.")) {
+  if (typeof m.schemaVersion === "string" && !m.schemaVersion.startsWith("1.")) {
     issues.push({
       pointer: "/schemaVersion",
       message: `unsupported major version "${m.schemaVersion}"`,
       correction: `migrate to schemaVersion 1.x (current ${SCHEMA_VERSION})`,
     });
   }
+  if (
+    !Array.isArray(m.agent?.tools) ||
+    !Array.isArray(m.human?.steps) ||
+    !Array.isArray(m.checks) ||
+    [...m.agent.tools, ...m.human.steps, ...m.checks].some((item) => !item || typeof item !== "object")
+  )
+    return issues;
   const aliases = new Set<string>();
   for (const t of m.agent?.tools ?? []) {
     if (aliases.has(t.alias)) {
-      issues.push({ pointer: "/agent/tools", message: `duplicate alias "${t.alias}"`, correction: "give each tool a unique alias" });
+      issues.push({
+        pointer: "/agent/tools",
+        message: `duplicate alias "${t.alias}"`,
+        correction: "give each tool a unique alias",
+      });
     }
     aliases.add(t.alias);
   }
@@ -68,7 +86,12 @@ export function crossCheckMapping(doc: unknown): ValidationIssue[] {
   }
   const checkIds = new Set<string>();
   for (const c of m.checks ?? []) {
-    if (checkIds.has(c.id)) issues.push({ pointer: `/checks/${c.id}`, message: `duplicate check id "${c.id}"`, correction: "check ids must be unique" });
+    if (checkIds.has(c.id))
+      issues.push({
+        pointer: `/checks/${c.id}`,
+        message: `duplicate check id "${c.id}"`,
+        correction: "check ids must be unique",
+      });
     checkIds.add(c.id);
   }
   return issues;
