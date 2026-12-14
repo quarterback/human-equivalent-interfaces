@@ -147,6 +147,7 @@ Commands:
   benchmark serve [--port N]    serve the bundled static demo on loopback
   benchmark run [--case AD-003 ...] [--adapter simulated|native] [--out DIR]
                                 run both variants of selected cases against expectations
+  compare-views <url> [--json] [--out DIR]  compare labels with a Playwright AI snapshot
   inspect <url> [--json]        enumerate tool metadata and human controls (no actions)
   run <mapping.json> --base-url URL [--adapter A] [--inputs F] [--exceptions F]
       [--out DIR] [--headed] [--execute] [--allow-origin ORIGIN]
@@ -337,6 +338,10 @@ async function cmdInspect(args: Args): Promise<number> {
   } catch {
     throw new CliError(2, `not a URL: ${url}`);
   }
+  const views = args._[0] === "compare-views";
+  if (views && (!["http:","https:"].includes(target.protocol) || target.username || target.password))
+    throw new CliError(2, "Choose an HTTP or HTTPS page without credentials.");
+  if (views && hasFlag(args,"out") && !flag(args,"out")) throw new CliError(2,"Specify a directory after --out.");
   const { chromium } = await import("playwright");
   const browserPath = flag(args, "browser-path");
   const launchArgs = flag(args, "launch-arg")?.split(" ") ?? [];
@@ -351,6 +356,26 @@ async function cmdInspect(args: Args): Promise<number> {
     await page.goto(target.toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
     await page.waitForTimeout(250); // bounded readiness for enumeration only
     const probe = await loadBrowser();
+    if (views) {
+      const report = await probe.compareViews(page);
+      const dir = flag(args,"out");
+      if (dir) {
+        const {viewReport} = await import("./views.js");
+        writeOutputs(dir, report, viewReport(report));
+      }
+      if (hasFlag(args,"json")) emitJson(report);
+      else {
+        out(report.origin+" · "+report.rows.length+" of "+report.total+" items");
+        out(report.source);
+        out("Page text | Standard snapshot | AI snapshot | Review");
+        for (const item of report.rows) {
+          out(JSON.stringify([item.visible, item.accessibility?.name ?? null, item.agent?.name ?? null, item.review]));
+        }
+        out(report.limitations);
+        if (dir) out("Saved "+join(dir,"index.html")+" and report.json");
+      }
+      return 0;
+    }
     const adapter = flag(args, "adapter") === "simulated"
       ? new probe.SimulatedAdapter(page as never)
       : new probe.NativeAdapter(page as never);
@@ -602,6 +627,7 @@ async function main(): Promise<number> {
       if (args._[1] === "serve") return await cmdBenchmarkServe(args);
       if (args._[1] === "run") return await cmdBenchmarkRun(args);
       throw new CliError(2, "usage: hei-web benchmark serve|run");
+    case "compare-views":
     case "inspect":
       return await cmdInspect(args);
     case "run":

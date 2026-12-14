@@ -1,6 +1,8 @@
 import { STEPS_OPS, type Mapping, type Step, type Locator } from "@accessiblemcp/contracts";
 import {
   queryDomScript,
+  pageViews,
+  differences,
   observeR03,
   jsonPointerGet,
   type AdapterObservation,
@@ -74,6 +76,9 @@ function clearSession() {
   mapping = undefined;
   tools = [];
   controls = [];
+  resetSteps();
+  snapshot = { rows: [], total: 0, frames: 0 };
+  lens = "both";
   history = [];
   editing = -1;
   get("workspace").hidden = true;
@@ -101,8 +106,8 @@ function view(id: string) {
     else b.removeAttribute("aria-current");
   }
   document.querySelector("nav")!.hidden = !mapping;
-  get(id).querySelector("h2")?.focus({preventScroll:true});
-  window.scrollTo(0,0);
+  get(id).querySelector("h2")?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 function verify(version: number) {
   if (epoch !== version) throw Error("Page changed. Inspect the current tab again.");
@@ -142,6 +147,9 @@ async function inspect() {
   if (!frame?.documentId || frame.result?.origin !== origin)
     throw Error("Tab changed or access denied. Inspect again.");
   documentId = frame.documentId;
+  const captured = await isolated(pageViews, false);
+  verify(version);
+  snapshot = captured;
   controls = await isolated(pageControls, false);
   const scan = chrome.scripting.executeScript({
     target: { tabId, documentIds: [documentId] },
@@ -163,8 +171,13 @@ async function inspect() {
     partial: "Partial list. Frame or limit exclusions apply.",
     supported: "Discovery complete",
   };
-  const status = data ? label[data.status] : "Discovery timed out or blocked";
-  tools = cleanTools(data?.tools ?? []);
+  let status = data ? label[data.status] : "Discovery timed out or blocked";
+  try {
+    tools = cleanTools(data?.tools ?? []);
+  } catch {
+    tools = [];
+    status = "Unreadable tool descriptions";
+  }
   text(
     "scan",
     `${controls.length} ${controls.length === 1 ? "control" : "controls"} · ${new Date().toLocaleTimeString()}${frame.result.frames ? " · Embedded frames excluded" : ""}`,
@@ -205,52 +218,193 @@ function sample(fixed: boolean) {
   const input = get("sampleAmount");
   if (fixed) input.setAttribute("aria-describedby", "hint");
   else input.removeAttribute("aria-describedby");
-  text("verdict", fixed
-    ? "Both get the same instruction. The form also links the instruction to the field so a screen reader can announce it."
-    : "Only the software knows to use income before taxes. The applicant has to guess.");
+  text(
+    "verdict",
+    fixed
+      ? "Both get the same instruction. The form also links the instruction to the field so a screen reader can announce it."
+      : "Only the software knows to use income before taxes. The applicant has to guess.",
+  );
   text("fix", fixed ? "Show the original form" : "Show the corrected form");
 }
 click("fix", () => sample(get("hint").hidden));
-function browse(limit = 3) {
+let snapshot: ReturnType<typeof pageViews> = { rows: [], total: 0, frames: 0 };
+let lens = "both";
+function browse(limit = 8) {
   const term = val("search").toLowerCase();
-  const types: Record<string,string> = {a:"link",spinbutton:"number field",fieldset:"group",select:"list",input:"field",textarea:"text field"};
-  const label = (role:string) => Object.hasOwn(types,role) ? types[role]! : role;
-  const matches = controls.filter(c => (c.name + " " + c.role + " " + label(c.role)).toLowerCase().includes(term));
-  text("total", matches.length ? "Showing " + Math.min(limit,matches.length) + " of " + matches.length + (controls.length===500 ? " (first 500 scanned)" : "") : "No matches. Try a different name or type.");
-  get("detail").hidden = true;
-  const rows = matches.slice(0,limit).map(item => {
-    const row = button(item.name || item.role, async () => {
-      const info = await isolated(queryDomScript,{locator:{css:item.css},scopeLocator:{css:item.css}});
-      if (!info.found || info.multiple) throw Error("HEI couldn’t identify this item. Refresh and try again.");
-      await isolated(highlight,item.css);
-      const panel = get("detail");
-      panel.replaceChildren(element("h3","Estimated accessible name"),element("p",info.accessibleName || "No name detected"),
-        element("h3","Description linked to this item"),element("p",info.accessibleDescription || "No description detected"),
-        element("small","HEI estimates these from the page code. Some items don’t need a description. Verify with a screen reader."));
+  const rows = snapshot.rows;
+  const total = rows.filter((row) => differences(row).length).length;
+  text("summary", rows.length + " items scanned · " + total + " to review");
+  text("reviewOnly", "Differences (" + total + ")");
+  text(
+    "explain",
+    lens === "agent"
+      ? "These role and name pairs estimate how software could find controls. Run the CLI for a Playwright snapshot."
+      : lens === "access"
+        ? "HEI estimates names and descriptions from page code. Check how a screen reader announces them."
+        : lens === "diff"
+          ? "These items need a closer look. Icons and extra context can explain some differences."
+          : "Compare the words on the page with the names in its code. Select an item to find it on the page.",
+  );
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-lens]"))
+    b.setAttribute("aria-pressed", String(b.dataset.lens === lens));
+  const matches = rows.filter(
+    (c) =>
+      (lens !== "diff" || differences(c).length) &&
+      [c.name, c.visible, c.role, c.description, c.role === "spinbutton" ? "number field" : ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
+  );
+  text(
+    "total",
+    matches.length
+      ? "Showing " + Math.min(limit, matches.length) + " of " + matches.length
+      : term
+        ? "No matches. Try another name."
+        : lens === "diff"
+          ? "No label differences detected in this scan."
+          : "No items found on this page.",
+  );
+  const panel = get("detail");
+  panel.hidden = true;
+  get("browse").append(panel);
+  const list = matches.slice(0, limit).map((item) => {
+    const issues = differences(item);
+    const name = item.excluded ? "Hidden or inert" : item.name || "No name detected";
+    const visible = item.visible || "No visible text detected";
+    const row = button("", async () => {
+      if (row.nextElementSibling === panel && !panel.hidden) {
+        panel.hidden = true;
+        return;
+      }
+      const current = await isolated(pageViews, false);
+      const fresh = current.rows.find((x) => x.css === item.css);
+      if (!fresh || fresh.name !== item.name || fresh.visible !== item.visible || fresh.role !== item.role)
+        throw Error("The page changed. Select Refresh to check it again.");
+      await isolated(highlight, item.css);
+      panel.replaceChildren(
+        element("h3", "Page text"),
+        element("p", visible),
+        element("h3", "Estimated accessible name"),
+        element("p", name),
+        element("h3", "Linked description"),
+        element("p", item.description || "None detected"),
+        element("h3", "Automation estimate"),
+        element(
+          "p",
+          item.excluded ? "May be skipped by role searches" : item.role + " · " + (item.name || "Unnamed"),
+        ),
+        element(
+          "small",
+          issues.length
+            ? issues.join(". ") + ". Check the surrounding text and any icons."
+            : "The labels match. This check doesn’t verify the whole task.",
+        ),
+      );
       row.after(panel);
       panel.hidden = false;
       panel.focus();
     });
-    row.append(element("small",label(item.role)));
+    row.append(element("small", [item.role, item.state].filter(Boolean).join(" · ")));
+    if (lens === "agent") {
+      row.append(
+        element(
+          "code",
+          item.excluded ? "May be skipped · " + visible : item.role + " " + JSON.stringify(item.name),
+        ),
+      );
+    } else if (lens === "access") {
+      row.append(element("strong", name));
+      if (item.description && !item.excluded) row.append(element("span", item.description));
+    } else {
+      row.append(element("strong", visible));
+      if (issues.length) row.append(element("span", "In code · " + name));
+    }
+    if (issues.length) row.className = "different";
     return row;
   });
-  get("browse").append(get("detail"));
-  get("items").replaceChildren(...rows);
+  get("items").replaceChildren(...list);
   get("more").hidden = limit >= matches.length;
-  click("more", () => {browse(limit+10); (get("items").children[limit] as HTMLElement)?.focus();});
+  click("more", () => {
+    browse(limit + 10);
+    (get("items").children[limit] as HTMLElement)?.focus();
+  });
 }
+for (const b of document.querySelectorAll<HTMLButtonElement>("[data-lens]"))
+  b.onclick = () => {
+    lens = b.dataset.lens!;
+    browse();
+  };
 field("search").oninput = () => browse();
+function captureData(scan: typeof snapshot) {
+  return {
+    total: scan.total,
+    frames: scan.frames,
+    rows: scan.rows.map((item) => {
+      const { css, ...row } = item;
+      return { ...row, review: differences(item) };
+    }),
+  };
+}
+const timeline: { title: string; scan: ReturnType<typeof captureData> }[] = [];
+function resetSteps() {
+  timeline.length = 0;
+  get("timeline").replaceChildren();
+  text("stepStatus", "");
+  put("stepName", "");
+  get("forget").hidden = true;
+  text("saveViews", "Download scan");
+}
+click("forget", resetSteps);
+click("capture", async () => {
+  if (timeline.length >= 10) throw Error("Download and clear these 10 steps before recording more.");
+  const scan = await isolated(pageViews, false);
+  const title = val("stepName") || "Step " + (timeline.length + 1);
+  const data = captureData(scan);
+  timeline.push({ title, scan: data });
+  snapshot = scan;
+  browse();
+  get("timeline").append(
+    element(
+      "li",
+      title +
+        " · " +
+        scan.rows.length +
+        " items · " +
+        data.rows.filter((row) => row.review.length).length +
+        " to review",
+    ),
+  );
+  text("stepStatus", "Saved " + title + ".");
+  put("stepName", "");
+  get("forget").hidden = false;
+  text("saveViews", "Download saved steps");
+});
+click("saveViews", () => {
+  const data = {
+    origin,
+    source: "Page code estimates. No Playwright or screen reader capture.",
+    ...(timeline.length ? { steps: timeline } : captureData(snapshot)),
+  };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([pretty(data)], { type: "application/json" }));
+  a.download = timeline.length ? "hei-steps.json" : "hei-page.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+});
 function renderTools(state: string) {
   const available = tools.length > 0;
-  text("headline", available ? (mode === "imported" ? "Review imported tools" : "Choose a task to compare") :
-    controls.length ? "Explore this page" : "No page controls found");
-  text("explain", available ? (mode === "imported" ? "You can prepare a comparison here. Imported descriptions require manual review." :
-    "Check whether people get the same instructions as software for a task.") :
-    (state === "WebMCP unavailable" ? "HEI couldn’t read the instructions for software in this tab." :
-    state === "No tools registered" ? "This page returned no WebMCP tools to compare." :
-    "HEI couldn’t read any tool descriptions. See page details below.") +
-    (controls.length ? " You can still check how the page labels each item." : " Try the example below."));
-  get("browse").hidden = !controls.length;
+  text("headline", "Compare page labels");
+  get("toolSection").hidden = !available;
+  text("toolHeading", mode === "imported" ? "Imported tools for manual review" : "Compare WebMCP tasks");
+  text(
+    "scope",
+    "Scanned " +
+      snapshot.rows.length +
+      " of " +
+      snapshot.total +
+      " rendered controls and headings. Embedded frames excluded. HEI can miss icons, clipping and offscreen text.",
+  );
   text(
     "source",
     `${mode === "simulated" ? "Simulated WebMCP" : mode === "native" ? "Native WebMCP" : "Imported inventory"} · ${tools.length} ${tools.length === 1 ? "tool" : "tools"}. ${state}`,
@@ -485,7 +639,16 @@ async function review(save: boolean) {
       };
       const obs = await observeR03(page, adapter, c, m.human.targets, m.agent.tools, c.checkpoint);
       const finding = evaluate({ check: c, agent: obs.agent, human: obs.human });
-      box.append(element("strong", finding.result === "agent_advantage" ? "The page is missing guidance" : finding.result === "equivalent" ? "Both provide the instruction" : finding.result.replaceAll("_", " ")));
+      box.append(
+        element(
+          "strong",
+          finding.result === "agent_advantage"
+            ? "The page is missing guidance"
+            : finding.result === "equivalent"
+              ? "Both provide the instruction"
+              : finding.result.replaceAll("_", " "),
+        ),
+      );
       if (finding.result === "agent_advantage")
         box.append(
           element(

@@ -23,15 +23,42 @@
           <h2 tabindex="-1" id="headline">Inspect this page</h2>
           <p id="explain"></p>
           <div id="example"></div>
-          <div id="tools"></div>
+          <p id="summary"></p>
+          <div id="modes" role="group" aria-label="View">
+            <button data-lens="both">All items</button
+            ><button data-lens="diff" id="reviewOnly">Differences</button>
+            <button data-lens="access">Accessibility</button><button data-lens="agent">Agent estimate</button>
+          </div>
           <div id="browse">
-
-            <label for="search" id="count">Select a field, button or link to highlight it</label>
+            <label for="search" id="count">Search page items</label>
             <input type="search" id="search" placeholder="Search by name or type" />
             <p id="total" role="status"></p>
             <div id="items"></div>
             <button id="more">Show more</button>
             <article id="detail" hidden tabindex="-1"></article>
+          </div>
+          <details>
+            <summary>Record steps or export</summary>
+            <p>
+              Save a step, then change the page and save another. HEI scans when you ask. Leaving this page or
+              refreshing the panel clears saved steps.
+            </p>
+            <label
+              >Step name (optional)<input id="stepName" maxlength="80" placeholder="Before I change plans"
+            /></label>
+            <button id="capture">Save current step</button>
+            <ol id="timeline"></ol>
+            <p role="status" id="stepStatus"></p>
+            <button hidden id="forget">Clear steps</button>
+            <p>
+              The JSON file includes all scanned labels and descriptions, which can contain personal
+              information. Review it before sharing.
+            </p>
+            <button id="saveViews">Download scan</button>
+          </details>
+          <div id="toolSection" hidden>
+            <h3 id="toolHeading"></h3>
+            <div id="tools"></div>
           </div>
           <details id="demo">
             <summary>Try an example with a benefits form</summary>
@@ -49,7 +76,9 @@
           </details>
           <details>
             <summary>Page details</summary>
-            <p id="scan"></p><p id="source"></p>
+            <p id="scope"></p>
+            <p id="scan"></p>
+            <p id="source"></p>
           </details>
           <details>
             <summary>Advanced options</summary>
@@ -66,15 +95,20 @@
           <p id="binding"></p>
           <button id="rebind" hidden>Rebind to this origin</button>
           <label>Task title<input id="title" maxlength="160" /></label>
-          <details><summary>Task ID and role</summary><div class="pair">
-            <label>Task ID<input id="id" /></label><label>Role<input id="role" /></label>
-          </div></details>
+          <details>
+            <summary>Task ID and role</summary>
+            <div class="pair">
+              <label>Task ID<input id="id" /></label><label>Role<input id="role" /></label>
+            </div>
+          </details>
           <label>Comparison rule<select id="rule"></select></label>
           <label>Primary tool<select id="tool"></select></label>
           <fieldset id="others"><legend>Additional tools</legend></fieldset>
           <label>Tool input path<input id="pointer" list="properties" /></label
           ><datalist id="properties"></datalist>
-          <label>Wording to look for on the page (one version per line)<textarea id="phrases" rows="3"></textarea></label>
+          <label
+            >Wording to look for on the page (one version per line)<textarea id="phrases" rows="3"></textarea>
+          </label>
           <h3>Page controls</h3>
           <label>Part of the page to match<select id="target"></select></label>
           <label
@@ -82,9 +116,12 @@
           /></label>
           <label>Control list<select id="controls" size="4"></select></label>
           <button id="use">Use selected control</button> <button id="pick">Pick on page</button>
-          <details><summary>Check or edit the selector</summary><label>Locator (CSS, role and name, or test ID)<input id="locator" /></label>
-          <button id="apply">Check locator</button>
-          </details><p role="status" id="matches"></p>
+          <details>
+            <summary>Check or edit the selector</summary>
+            <label>Locator (CSS, role and name, or test ID)<input id="locator" /></label>
+            <button id="apply">Check locator</button>
+          </details>
+          <p role="status" id="matches"></p>
           <details>
             <summary>Workflow steps</summary>
             <p>
@@ -134,9 +171,7 @@
       </div>
       <p id="error" role="alert"></p>
     </main>
-    <footer>
-      HEI checks this page locally. It won’t run tools or submit forms.
-    </footer>
+    <footer>HEI checks this page locally. It won’t run tools or submit forms.</footer>
     <script src="panel.js"></script>
   </body>
 </html>
