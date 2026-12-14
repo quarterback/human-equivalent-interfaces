@@ -15,7 +15,7 @@ From the repository root with Node 24 and pnpm 9.15.9:
 pnpm install --frozen-lockfile
 pnpm build
 pnpm package:extension
-./hei benchmark serve --port 4173
+./hei-web benchmark serve --port 4173
 ```
 
 The ZIP appears in `artifacts/hei-inspector.zip`. No Chrome Web Store account is required for local use.
@@ -31,10 +31,10 @@ The ZIP appears in `artifacts/hei-inspector.zip`. No Chrome Web Store account is
 For a simulated CLI replay, place the mapping in the repository root. Leave the benchmark server running and use another terminal.
 
 ```sh
-./hei validate mapping.json
-./hei run mapping.json --base-url http://127.0.0.1:4173/cases/AD-003/broken/ --adapter simulated --out artifacts/original --fail-on never
-./hei run mapping.json --base-url http://127.0.0.1:4173/cases/AD-003/fixed/ --adapter simulated --out artifacts/corrected
-./hei compare artifacts/original/report.json artifacts/corrected/report.json --out artifacts/change
+./hei-web validate mapping.json
+./hei-web run mapping.json --base-url http://127.0.0.1:4173/cases/AD-003/broken/ --adapter simulated --out artifacts/original --fail-on never
+./hei-web run mapping.json --base-url http://127.0.0.1:4173/cases/AD-003/fixed/ --adapter simulated --out artifacts/corrected
+./hei-web compare artifacts/original/report.json artifacts/corrected/report.json --out artifacts/change
 ```
 
 Open `artifacts/change/index.html`. Use the same hostname and port throughout. For native replay use `--adapter native` with a compatible browser.

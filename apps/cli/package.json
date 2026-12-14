@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "bin": {
-    "hei": "./dist/cli.js",
-    "accessiblemcp": "./dist/cli.js"
+    "hei-web": "./dist/cli.js"
   },
   "exports": {
     ".": "./dist/cli.js"

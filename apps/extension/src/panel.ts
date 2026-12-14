@@ -489,7 +489,7 @@ async function review(save: boolean) {
   const flags = active ? " --execute --allow-origin " + quote(origin) : "";
   text(
     "command",
-    "./hei run mapping.json --base-url " +
+    "hei-web run mapping.json --base-url " +
       base +
       " --adapter " +
       (mode === "simulated" ? "simulated" : "native") +
