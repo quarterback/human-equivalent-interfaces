@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "test": "node --test test/*.test.mjs",
-    "package": "pnpm build && mkdir -p ../../artifacts && rm -f ../../artifacts/hei-inspector.zip && cd dist && zip -q -X ../../artifacts/hei-inspector.zip *"
+    "package": "pnpm build && mkdir -p ../../artifacts && rm -f ../../artifacts/hei-inspector.zip && cd dist && zip -q -X ../../../artifacts/hei-inspector.zip *"
   },
   "dependencies": {
     "@accessiblemcp/browser": "workspace:*",

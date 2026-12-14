@@ -183,10 +183,38 @@ test(
     await p.locator('[data-view="inventory"]').click();
     await p.locator("#file").setInputFiles(path);
     await p.locator("#edit").waitFor();
-    await site.evaluate(() => document.querySelector("#income").remove());
+    await p.getByText("Workflow steps").click();
+    await p.locator("#op").selectOption("press");
+    await p.locator("#arg").fill("Tab");
+    await press("add");
+    await p.locator("#steps li").nth(1).getByText("Up").click();
+    assert.match(await p.locator("#steps li").first().innerText(), /press/);
+    await press("undo");
+    await press("undo");
+    assert.equal(await p.locator("#steps li").count(), 1);
+    await site.evaluate(() => {
+      const copy = document.querySelector("#income").cloneNode();
+      copy.id = "other";
+      copy.setAttribute("aria-label", "Monthly income");
+      document.querySelector("form").append(copy);
+    });
+    await press("compare");
+    await p.getByText(/is ambiguous/).waitFor();
+    await site.evaluate(() => {
+      document.querySelector("#other").remove();
+      document.querySelector("#income").remove();
+    });
     await press("compare");
     await p.getByText(/has no match/).waitFor();
     await p.locator("#clear").click();
+    await scan("report_income");
+    assert.equal(await p.getByText("Resume draft").count(), 0);
+    await p.locator("#file").setInputFiles({
+      name: "invalid.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ ...doc, schemaVersion: "2.0.0" })),
+    });
+    await p.locator("#error").filter({ hasText: "/schemaVersion" }).waitFor();
     await site.goto(target("AD-005"));
     if (!real)
       await site.evaluate(() => {

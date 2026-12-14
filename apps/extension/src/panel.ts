@@ -166,9 +166,12 @@ async function inspect() {
   get("workspace").hidden = false;
   view("inventory");
   if (stored) {
-    mapping = stored.mapping;
-    put("notes", stored.notes);
-    get("example").append(button("Resume draft", () => openMap(draft())));
+    const resume = button("Resume draft", () => {
+      put("notes", stored.notes);
+      openMap(stored.mapping);
+    });
+    resume.dataset.resume = "true";
+    get("example").append(resume);
   }
   if (fixture) {
     const example = Object.values(examples).find((m) =>
@@ -227,6 +230,7 @@ function suggest() {
 function openMap(m: Mapping, fresh = false) {
   mapping = m;
   if (fresh) put("notes", "");
+  get("example").querySelector("[data-resume]")?.remove();
   history = [];
   editing = -1;
   const check = m.checks[0]!;
@@ -466,8 +470,10 @@ async function review(save: boolean) {
   download("mapping.json", pretty(m));
   if (Object.keys(bindings).length) download("inputs.example.json", pretty(bindings));
   if (val("notes")) download("notes.json", pretty({ mappingId: m.id, reviewerNotes: val("notes") }));
-  const base = origin + "/REVIEW-TASK-PATH/";
-  const flags = active ? " --execute --allow-origin " + origin : "";
+  // Quote the reviewed origin even when a browser accepts shell punctuation.
+  const quote = (s: string) => "'" + s.replaceAll("'", "'\\''") + "'";
+  const base = quote(origin + "/REVIEW-TASK-PATH/");
+  const flags = active ? " --execute --allow-origin " + quote(origin) : "";
   text(
     "command",
     "./hei run mapping.json --base-url " +
