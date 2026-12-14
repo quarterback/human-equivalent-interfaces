@@ -4,3 +4,4 @@ export * from "./dom.js";
 export * from "./observe.js";
 export * from "./observe-rules.js";
 export * from "./inspect.js";
+export * from "./views.js";

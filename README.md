@@ -6,7 +6,19 @@ A benefits application asks for “Monthly income.” The software that can fill
 
 **HEI Web** is the first implementation. It compares what people can do on a website with what the same service makes available through [WebMCP](https://webmachinelearning.github.io/webmcp/), a browser interface that lets software discover and use actions on a page.
 
-## Try HEI Inspector in Brave or Chrome
+## Compare page labels without WebMCP
+
+The 0.2 preview works on regular webpages. [Install the preview from source](apps/extension/README.md#build-from-source-optional) or use the command line from this checkout after building.
+
+```sh
+./hei-web compare-views https://example.com --out artifacts/views
+```
+
+Open `artifacts/views/index.html` and select **Show only items to review**. The CLI also writes `report.json`. Use `--json` for machine-readable output. The CLI opens a fresh Chromium session. It reads labels and matches controls by position against Playwright’s standard and AI snapshots. An unmatched control may have moved, overlapped another control or appeared in only one view.
+
+The scan covers up to 500 rendered controls and headings in the main document. It skips embedded documents, password fields and file inputs. Check icons, clipped content, offscreen text and custom controls manually. These comparisons do not establish accessibility conformance or predict how a particular screen reader or agent will behave. Review exports for personal information.
+
+## Try stable HEI Inspector in Brave or Chrome
 
 [Download HEI Inspector 0.1.1 (ZIP)](https://github.com/quarterback/human-equivalent-interfaces/releases/download/inspector-v0.1.1/hei-inspector-0.1.1.zip) and unzip it. Open `brave://extensions` or `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the extracted folder containing `manifest.json`.
 

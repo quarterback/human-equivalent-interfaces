@@ -2,7 +2,7 @@
 
 Use the Chrome side panel to compare page controls with WebMCP tool descriptions. Export a mapping to repeat a check from the HEI command line.
 
-## Install in Brave or Chrome
+## Install the stable release in Brave or Chrome
 
 1. [Download HEI Inspector 0.1.1 (ZIP)](https://github.com/quarterback/human-equivalent-interfaces/releases/download/inspector-v0.1.1/hei-inspector-0.1.1.zip). The GitHub source archives require a build.
 2. Unzip the file into a folder you plan to keep.
@@ -25,9 +25,15 @@ pnpm package:extension
 
 The ZIP appears in `artifacts/hei-inspector.zip`. No Chrome Web Store account is required for local use.
 
-## Explore a page without WebMCP
+## Compare labels in the 0.2 preview
 
-Search for a button, field or link. Select a result to highlight it on the page and see the name and description HEI estimates from the markup. This does not test what a particular screen reader announces. Choose **Try an example with a benefits form** to switch between the original and corrected instructions. The example is separate from your page. **Page details** shows discovery status. File imports are under **Advanced options**.
+Open a page and select **Differences**. Select an item to highlight it on the page. HEI lists the text it detected, its estimate of the accessible name and any linked description. Icons can convey meaning without visible text. A difference calls for review.
+
+**Accessibility** and **Agent estimate** use page code. The latter shows how software might identify each item by role and name. For Playwright’s actual standard and AI snapshots use the [command line](../../README.md#compare-page-labels-without-webmcp). No model, WebMCP registration or debugger permission is required.
+
+Under **Record steps or export**, save up to 10 snapshots of the same document. Save before and after a change, then download the steps as JSON. Save before navigating away, refreshing the panel or switching tabs. These actions clear the steps. HEI records only when you select **Save current step**.
+
+**Page details** shows the scan limits. WebMCP tasks appear when available. File imports are under **Advanced options**.
 
 ## Try an income check
 
