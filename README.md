@@ -1,16 +1,35 @@
 # Human-Equivalent Interfaces (HEI)
 
-What can people still understand, decide and do when a service offers another way to complete a task?
+Human-Equivalent Interfaces is an independent project that tests whether people retain the information, choices and protections they need when a service offers more than one way to complete a task.
 
-HEI is an independent project to test that question. **HEI Web** is the first implementation. It compares a person's experience on a web page with the capabilities a service exposes through WebMCP.
+A benefits application asks for “Monthly income.” The software that can fill out the form gets the instruction “Enter gross monthly income before taxes.” The applicant has to guess whether to report take-home pay. [Try the income example](cases/AD-003/README.md) to see how a single line of guidance changes the result.
 
-For example, an application asks for monthly income. The tool description tells software to use gross income before taxes. The page never tells the applicant. [Case AD-003](cases/AD-003/README.md) tests whether that instruction appears before the person enters an amount, both visibly and in the field's accessible description.
+**HEI Web** is the first implementation. It compares what people can do on a website with what the same service makes available through [WebMCP](https://webmachinelearning.github.io/webmcp/), a browser interface that lets software discover and use actions on a page.
 
-## Try the benchmark
+## What the benchmark tests
 
-Use Node.js 24 and pnpm 9.15.9. Run these commands from the project root.
+Each example includes a defect, a correction and a test that runs against both versions. A mapping identifies the task, the controls and tools involved, and the point at which to collect evidence. The interfaces can work differently and still meet the same requirement.
+
+| Task | What the test checks |
+| --- | --- |
+| [Cancel a membership](cases/AD-001/) | Can a member find the cancellation option in the account menu? |
+| [Choose an appointment](cases/AD-002/) | Can someone select the same time slot using a keyboard? |
+| [Report income](cases/AD-003/) | Does the applicant know which amount to enter before filling out the form? |
+| [Upload a document](cases/AD-004/) | Can someone see file type and size limits before choosing a file? |
+| [Change a plan](cases/AD-005/) | Can a member review the new price and decline the change before it takes effect? |
+| [Confirm a booking](cases/AD-006/) | Can assistive technology detect the confirmation without moving focus? |
+| [Correct an address](cases/AD-007/) | Can someone identify the error and retry without losing valid entries? |
+| [Renew a permit](cases/AD-008/) | Does the service require the permit holder’s approval before it commits the renewal? |
+
+The permit example shows why the distinction matters. A tool that can renew a permit without approval gives the permit holder less control. HEI records the missing safeguard even when the renewal succeeds.
+
+## Run the demo
+
+Use Node.js 24 and pnpm 9.15.9. The simulated benchmark runs locally with synthetic data. It requires no model, API key or browser extension.
 
 ```sh
+git clone https://github.com/quarterback/human-equivalent-interfaces.git
+cd human-equivalent-interfaces
 pnpm install --frozen-lockfile
 pnpm --filter @accessiblemcp/cli exec playwright install chromium
 pnpm build
@@ -19,28 +38,33 @@ pnpm build:demo
 ./hei benchmark serve --port 4173
 ```
 
-Open [the demo](http://127.0.0.1:4173/demo/) or [the income example](http://127.0.0.1:4173/demo/cases/AD-003.html). Stop the server with Ctrl+C. The demo includes recorded evidence after you run the simulated suite and rebuild it. The eight examples deliberately include defects. A successful benchmark detects those defects and verifies the corrections.
+Open the [benchmark](http://127.0.0.1:4173/demo/) or go straight to [the income example](http://127.0.0.1:4173/demo/cases/AD-003.html). Try the original form, inspect the recorded evidence and open the corrected form. Press Ctrl+C to stop the server.
 
-## Check a result
+A successful run matches **16 expected outcomes**. It catches the eight intentional defects and verifies all eight corrections.
+
+## Compare two reports
+
+From the project root, run the following command after the benchmark finishes.
 
 ```sh
-./hei compare artifacts/suite/AD-003/broken/report.json artifacts/suite/AD-003/fixed/report.json --out artifacts/income
-./hei doctor --launch-arg=--enable-features=WebMCP --json
-./hei benchmark run --adapter native --case AD-003
-./hei --help
+./hei compare \
+  artifacts/suite/AD-003/broken/report.json \
+  artifacts/suite/AD-003/fixed/report.json \
+  --out artifacts/income
 ```
 
-Open `artifacts/income/index.html` to read the comparison. Supply `--browser-path` with the path to an installed Chrome or Chromium executable when needed. Simulated results describe the local fixtures. Native runs use the browser's WebMCP implementation.
+Open `artifacts/income/index.html`. The comparison should mark the missing instruction as resolved. The underlying JSON reports preserve the observations behind each finding.
 
-## Scope and status
+## Test with native WebMCP
 
-- The CLI and benchmark work from a checkout. See [packaging](docs/packaging.md) for standalone executables. The browser extension is deferred.
-- Existing `accessiblemcp` commands, workspace package names and mapping IDs remain valid. Use `./hei` or `pnpm hei` for new examples.
-- Use reviewed mappings on disposable test environments. Active replay with `run` requires `--execute` and an explicit `--allow-origin`. A missing match needs investigation. It cannot establish that a whole service excludes someone.
-- HEI Web covers eight defined tasks. It does not certify WCAG compliance, measure actual spoken output or test wearables or neural devices.
+Run `pnpm test:native` to exercise the browser’s implementation. The native and simulated suites write separate reports. Check [browser compatibility](docs/compatibility.md) before interpreting a failure. Missing browser support leaves a question unanswered.
 
-## Documentation
+Use `./hei --help` for the full command list. Only replay active steps in a controlled test environment. The `run` command requires `--execute` and an exact `--allow-origin` for active interactions.
 
-[HEI proposal](docs/hei.md) · [Web methodology](docs/methodology.md) · [Rule catalog](docs/rule-catalog.md) · [Compatibility](docs/compatibility.md) · [Implementation log](docs/implementation-log.md)
+## Project status
 
-For development, run `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:benchmark` and `pnpm test:native`. The two benchmark commands produce separate reports. Lint currently checks TypeScript.
+The benchmark and command-line tool are available. The browser extension is deferred. The original `accessiblemcp` command still works, and the workspace packages retain their `@accessiblemcp` names. See the [HEI proposal](docs/hei.md) for how the method could apply beyond the web.
+
+HEI is a proposed testing method. Each finding applies to a specific task, role and observed interface. A passing result does not establish WCAG compliance or tell you what a screen reader actually announced. Other interfaces, including wearables and neural input systems, remain research topics.
+
+[Methodology](docs/methodology.md) · [Rule catalog](docs/rule-catalog.md) · [CLI packaging](docs/packaging.md) · [Implementation log](docs/implementation-log.md)
